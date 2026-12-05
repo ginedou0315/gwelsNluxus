@@ -71,7 +71,7 @@ dialog .art{width:100%;height:min(48vh,28rem);min-height:0;background:#160b16}
 </section>
 </section>
 </main>
-<footer>GwelsNLuxus · Switzerland</footer>
+<footer id="delivery"><p><strong>Meet-up and shipping</strong></p><p>Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.</p><p>Listed prices include 8.1% Swiss VAT.</p><p>GwelsNLuxus · Switzerland</p></footer>
 <dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="Close listing">Close</button></form><div id="detail-body"></div></dialog>
 <template id="card"><article class="card"><div class="art"></div><div class="body"><span class="tag"></span><h3></h3><p class="price"></p><p class="muted"></p><div class="actions"><button type="button">View details</button></div></div></article></template>
 <script>
@@ -215,7 +215,7 @@ function openListing(listing) {
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),actions);
+  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),create("p","Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.","muted"),create("p","Listed prices include 8.1% Swiss VAT.","muted"),actions);
   if (!detail.open) detail.showModal();
 }
 function render() {
