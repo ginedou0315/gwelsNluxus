@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jewelry Market | GwelsNLuxus</title>
+<style>
+:root{color-scheme:light;--ink:#221522;--muted:#645764;--magenta:#C400A8;--lime:#E3E974;--line:#e6dbe5}
+*{box-sizing:border-box}body{margin:0;background:#fcf9fc;color:var(--ink);font:16px/1.5 system-ui,sans-serif}h1,h2,h3,.brand{font-family:Georgia,serif;font-weight:normal}button,input,select{font:inherit}a{color:inherit}button,select{cursor:pointer}button,select,input,.action{border:1px solid var(--line);border-radius:8px;padding:.65rem .9rem;background:white;color:inherit}.action{text-decoration:none;display:inline-block}button:hover,.action:hover{border-color:var(--magenta)}:focus-visible{outline:3px solid var(--magenta);outline-offset:3px}
+header{background:#100a10;color:#fff;padding:1rem max(5vw,1rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.brand{font-size:1.55rem;color:var(--lime)}header nav{display:flex;gap:1.25rem;flex-wrap:wrap}header a{text-decoration:none}header a:hover{text-decoration:underline}
+.hero{background:radial-gradient(ellipse at 85% 15%,#641356,transparent 58%),#160b16;color:white;padding:clamp(2rem,7vw,6rem) max(5vw,1rem)}.hero h1{font-size:clamp(2.7rem,7vw,5.4rem);line-height:1;margin:0 0 1rem}.hero p{margin:0;color:var(--lime);font-size:1.1rem}
+main{max-width:1400px;margin:auto;padding:2.5rem max(5vw,1rem)}.toolbar,.categories{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}.toolbar input{flex:1;min-width:min(100%,18rem)}button[aria-pressed=true],.primary{background:var(--magenta);color:white;border-color:var(--magenta)}.count,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.art{display:grid;place-items:center;min-height:145px;background:radial-gradient(ellipse at 25% 10%,#f7d9f1,transparent 65%),#efdaed;color:var(--magenta);font:1.35rem Georgia,serif;letter-spacing:.04em}.art img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}.body{padding:1rem;display:flex;flex:1;flex-direction:column;align-items:flex-start}.body h3{font-size:1.36rem;margin:.35rem 0}.body p{margin:.15rem 0 .7rem}.body button{margin-top:auto}.price{font-weight:750}.tag{font-size:.82rem;color:var(--ink);background:var(--lime);padding:.2rem .55rem;border-radius:100px}footer{border-top:1px solid var(--line);padding:1.5rem max(5vw,1rem);color:var(--muted)}
+dialog{width:min(34rem,calc(100% - 2rem));max-height:90vh;border:1px solid var(--line);border-radius:16px;padding:1.5rem;color:var(--ink)}dialog::backdrop{background:#160b16bf}.close{float:right}dialog h2{margin:0 3rem .5rem 0;font-size:2rem}dialog .art{clear:both;margin-top:1rem;border-radius:8px;overflow:hidden}.actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:.7rem;line-height:1.15}
+.brand-mark{width:66px;height:66px;flex:none}
+header a:focus-visible{outline-color:var(--lime)}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <circle cx="50" cy="50" r="49" fill="#080609"/>
+  <circle cx="50" cy="47" r="35" fill="none" stroke="#E3E974" stroke-width="1.6"/>
+  <path d="M26 34 35 23 50 20 65 23 74 34 50 55Z" fill="#C400A8" stroke="#080609" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M26 34 39 32 35 23 50 28 65 23 61 32 74 34 57 42 50 55 43 42 26 34 M39 32 50 28 61 32 57 42 43 42 39 32 M43 42 50 35 57 42 M39 32 50 35 61 32" fill="none" stroke="#240c23" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="50" y="70" fill="#E3E974" font-family="Georgia, serif" font-size="18" text-anchor="middle">GNL</text>
+  <text x="50" y="91" fill="#E3E974" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.6" text-anchor="middle">GWELS N LUXUS</text>
+</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#catalog">Browse jewelry</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav></header>
+<section class="hero"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p></section>
+<main id="catalog">
+<h2>Browse the collection</h2>
+<div class="toolbar"><input id="search" type="search" aria-label="Search jewelry" placeholder="Search by gemstone, metal or piece"><select id="sort" aria-label="Sort jewelry"><option value="">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></div>
+<div id="categories" class="categories" aria-label="Jewelry categories"></div>
+<p id="count" class="count" role="status"></p>
+<div id="grid" class="grid"></div>
+</main>
+<footer>GwelsNLuxus · Switzerland</footer>
+<dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="Close listing">Close</button></form><div id="detail-body"></div></dialog>
+<template id="card"><article class="card"><div class="art"></div><div class="body"><span class="tag"></span><h3></h3><p class="price"></p><p class="muted"></p><div class="actions"><button type="button">View details</button></div></div></article></template>
+<script>
+// Use the public business contacts customers should see.
+const whatsappNumber = "41768292353"; // International digits only, e.g. 41 followed by the Swiss number without its leading zero.
+const facebookPageUrl = "https://www.facebook.com/share/14uhtrZQ8QT/?mibextid=wwXIfr"; // Public Gwels N’ Luxus Facebook Page URL.
+const listings = [
+  {id:"morganite-ring",type:"Rings",name:"Morganite Halo Ring",price:1570,spec:"18k pink gold · 3.150 ct morganite · 0.920 ct natural diamonds"},
+  {id:"ruby-bracelet",type:"Bracelets",name:"Ruby and Diamond Bracelet",price:2390,spec:"18k white gold · 3.00 ct natural ruby · 3.00 ct natural diamonds · 18 cm · 8.20 g"},
+  {id:"sapphire-necklace",type:"Necklaces",name:"Sapphire and Diamond Necklace",price:1950,spec:"18k white gold · 5.600 ct natural sapphire · 0.500 ct natural diamonds · 45 cm adjustable · 7.70 g"},
+  {id:"diamond-design-ring",type:"Rings",name:"Diamond Design Ring",price:1190,spec:"18k gold · 0.500 ct natural diamonds · free size · 6.40 g"},
+  {id:"diamond-pendant",type:"Pendants",name:"Pink Gold Diamond Pendant",price:640,spec:"18k pink gold · 0.240 ct natural diamonds · 18 mm wide · 2.80 g"}
+]; // Add a photo URL as image on each listing.
+const $ = id => document.getElementById(id);
+const money = new Intl.NumberFormat("de-CH",{style:"currency",currency:"CHF",maximumFractionDigits:0});
+// Set inStock: true only after verifying the piece is on hand.
+const availability = "Pre-order, subject to availability";
+const detail = $("detail");
+let category = "All jewelry";
+let opener;
+function create(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function showPhoto(container, listing) {
+  if (!listing.image) {
+    container.textContent = listing.type;
+    return;
+  }
+  const img = create("img","");
+  img.src = listing.image;
+  img.alt = listing.name;
+  img.loading = "lazy";
+  img.addEventListener("error", () => container.replaceChildren(listing.type), {once:true});
+  container.replaceChildren(img);
+}
+function listingRequestAction(listing) {
+  const message = listing.inStock
+    ? "Hi, I'd like to buy the " + listing.name + " (" + money.format(listing.price) + "). Could you confirm availability and payment details?"
+    : "Hi, I'm interested in the " + listing.name + " (" + money.format(listing.price) + "). Is it available for pre-order?";
+  if (whatsappNumber) {
+    const link = create("a",listing.inStock ? "Buy via WhatsApp" : "Inquire on WhatsApp","action primary");
+    link.href = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message);
+    return link;
+  }
+  const button = create("button",listing.inStock ? "Copy purchase request" : "Copy inquiry","primary");
+  button.type = "button";
+  button.addEventListener("click",async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      button.textContent = "Message copied";
+    } catch {
+      const field = create("input","");
+      field.value = message;
+      field.readOnly = true;
+      field.setAttribute("aria-label","Copy this message");
+      button.replaceWith(field);
+      field.select();
+    }
+  });
+  return button;
+}
+function openListing(listing) {
+  opener = document.activeElement;
+  const title = create("h2",listing.name);
+  title.id = "detail-title";
+  const art = create("div","","art");
+  showPhoto(art,listing);
+  const actions = create("div","","actions");
+  const share = create("button","Copy listing link");
+  share.addEventListener("click",async () => {
+    const url = new URL(location.href);
+    url.searchParams.set("piece",listing.id);
+    url.hash = "";
+    try {
+      await navigator.clipboard.writeText(url.href);
+      share.textContent = "Link copied";
+    } catch {
+      const link = create("input","");
+      link.value = url.href;
+      link.readOnly = true;
+      link.setAttribute("aria-label","Listing link");
+      share.replaceWith(link);
+      link.select();
+    }
+  });
+  actions.append(listingRequestAction(listing),share);
+  $("detail-body").replaceChildren(title,art,create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),actions);
+  if (!detail.open) detail.showModal();
+}
+function render() {
+  const query = $("search").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  const matches = listings.filter(item => (category === "All jewelry" || item.type === category) &&
+    query.split(/\s+/).every(word => (item.name + " " + item.spec + " " + item.type).toLowerCase().includes(word)));
+  if (sort) matches.sort((a,b) => sort === "low" ? a.price-b.price : b.price-a.price);
+  $("count").textContent = matches.length + (matches.length === 1 ? " piece" : " pieces");
+  $("grid").replaceChildren(...matches.map(item => {
+    const card = $("card").content.cloneNode(true);
+    showPhoto(card.querySelector(".art"),item);
+    card.querySelector(".tag").textContent = item.inStock ? "In stock" : "Pre-order";
+    card.querySelector("h3").textContent = item.name;
+    card.querySelector(".price").textContent = money.format(item.price);
+    card.querySelector(".muted").textContent = item.spec;
+    const button = card.querySelector("button");
+    button.setAttribute("aria-label","View " + item.name);
+    button.addEventListener("click",() => openListing(item));
+    card.querySelector(".actions").append(listingRequestAction(item));
+    return card;
+  }));
+  if (!matches.length) $("grid").append(create("p","No jewelry matches your search."));
+}
+for (const type of ["All jewelry",...new Set(listings.map(item => item.type))]) {
+  const button = create("button",type);
+  button.setAttribute("aria-pressed",String(type === category));
+  button.addEventListener("click",() => {
+    category = type;
+    for (const sibling of $("categories").children) sibling.setAttribute("aria-pressed",String(sibling === button));
+    render();
+  });
+  $("categories").append(button);
+}
+$("search").addEventListener("input",render);
+$("sort").addEventListener("change",render);
+detail.addEventListener("close",() => opener?.focus());
+if (facebookPageUrl) {
+  const link = create("a","Facebook Page");
+  link.href = facebookPageUrl;
+  document.querySelector("header nav").append(link);
+}
+render();
+const selected = listings.find(item => item.id === new URLSearchParams(location.search).get("piece"));
+if (selected) openListing(selected);
+</script>
+</body>
+</html>
