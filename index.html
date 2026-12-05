@@ -44,6 +44,11 @@ dialog .art img{min-height:0;max-height:100%;min-width:0}
 <section id="catalog" aria-labelledby="catalog-title">
 <h2 id="catalog-title">Browse the collection</h2>
 <div class="toolbar"><input id="search" type="search" aria-label="Search jewelry" placeholder="Search by gemstone, metal or piece"><select id="sort" aria-label="Sort jewelry"><option value="">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></div>
+<div id="availability-filters" class="categories" role="group" aria-label="Filter by availability">
+  <button type="button" data-availability="all" aria-pressed="true">All</button>
+  <button type="button" data-availability="on-hand" aria-pressed="false">On hand</button>
+  <button type="button" data-availability="pre-order" aria-pressed="false">Pre-order</button>
+</div>
 <div id="categories" class="categories" aria-label="Jewelry categories"></div>
 <p id="count" class="count" role="status"></p>
 <section id="in-stock" class="collection-section" aria-labelledby="stock-title">
@@ -77,6 +82,7 @@ const money = new Intl.NumberFormat("de-CH",{style:"currency",currency:"CHF",max
 const availability = "Pre-order, subject to availability";
 const detail = $("detail");
 let category = "All jewelry";
+let availabilityFilter = "all";
 let opener;
 function create(tag, text, className) {
   const element = document.createElement(tag);
@@ -173,10 +179,14 @@ function render() {
   const query = $("search").value.trim().toLowerCase();
   const sort = $("sort").value;
   const filtering = query !== "" || category !== "All jewelry";
+  $("in-stock").hidden = availabilityFilter === "pre-order";
+  $("pre-order").hidden = availabilityFilter === "on-hand";
   const matches = listings.filter(item => (category === "All jewelry" || item.type === category) &&
     query.split(/\s+/).every(word => (item.name + " " + item.spec + " " + item.type).toLowerCase().includes(word)));
   if (sort) matches.sort((a,b) => sort === "low" ? a.price-b.price : b.price-a.price);
-  $("count").textContent = matches.length + (matches.length === 1 ? " piece" : " pieces");
+  const visibleItems = availabilityFilter === "all" ? matches :
+    matches.filter(item => (item.inStock === true) === (availabilityFilter === "on-hand"));
+  $("count").textContent = visibleItems.length + (visibleItems.length === 1 ? " piece" : " pieces");
   renderSection("stock-grid",matches.filter(item => item.inStock === true),
     filtering ? "No in-stock pieces match your filters." : "No pieces currently listed in stock.");
   renderSection("preorder-grid",matches.filter(item => item.inStock !== true),
@@ -208,6 +218,22 @@ for (const type of ["All jewelry",...new Set(listings.map(item => item.type))]) 
     render();
   });
   $("categories").append(button);
+}
+for (const button of $("availability-filters").querySelectorAll("button")) {
+  button.addEventListener("click",() => setAvailability(button.dataset.availability));
+}
+function setAvailability(value) {
+  availabilityFilter = value;
+  for (const button of $("availability-filters").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed",String(button.dataset.availability === value));
+  }
+  render();
+}
+// A menu link also reveals its section after the other availability filter was selected.
+for (const [section,value] of [["in-stock","on-hand"],["pre-order","pre-order"]]) {
+  document.querySelector('header a[href="#' + section + '"]').addEventListener("click",() => {
+    if ($(section).hidden) setAvailability(value);
+  });
 }
 $("search").addEventListener("input",render);
 $("sort").addEventListener("change",render);
