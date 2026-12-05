@@ -43,6 +43,10 @@ header nav{justify-content:center}
   header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}
   #language-switch{grid-column:2}
 }
+.order-terms{margin:0 0 1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:8px;background:white}
+.order-terms p{margin:.35rem 0}
+.order-terms ol{margin:.45rem 0;padding-inline-start:1.35rem}
+.order-terms li+li{margin-top:.35rem}
 </style>
 </head>
 <body>
@@ -76,11 +80,12 @@ header nav{justify-content:center}
 </section>
 <section id="pre-order" class="collection-section" aria-labelledby="preorder-title">
   <h3 id="preorder-title" class="section-title">Pre-order</h3>
+  <div id="preorder-terms"></div>
   <div id="preorder-grid" class="grid"></div>
 </section>
 </section>
 </main>
-<footer id="delivery"><p><strong>Meet-up and shipping</strong></p><p>Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.</p><p>Listed prices include 8.1% Swiss VAT.</p><p>GwelsNLuxus · Switzerland</p></footer>
+<footer id="delivery"><p><strong>Meet-up and shipping</strong></p><p>Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.</p><p>Listed prices include 8.1% Swiss VAT.</p><p id="payment-methods"></p><p>GwelsNLuxus · Switzerland</p></footer>
 <dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" aria-label="Close listing">Close</button></form><div id="detail-body"></div></dialog>
 <template id="card"><article class="card"><div class="art"></div><div class="body"><span class="tag"></span><h3></h3><p class="price"></p><p class="muted"></p><div class="actions"><button type="button">View details</button></div></div></article></template>
 <script>
@@ -246,6 +251,57 @@ function create(tag, text, className) {
   if (className) element.className = className;
   return element;
 }
+const orderTerms = {
+  "de": {
+    "title": "So funktioniert die Vorbestellung",
+    "steps": [
+      "Vorbestellungen sind abhängig von der Verfügbarkeit beim Lieferanten. Wir melden uns innerhalb von 2–3 Werktagen mit einer Rückmeldung zur Verfügbarkeit.",
+      "Sobald die Verfügbarkeit bestätigt ist, ist eine Anzahlung von 50 % erforderlich.",
+      "Die restlichen 50 % sind fällig, sobald das Schmuckstück in der Schweiz zur Abholung oder zum Versand bereit ist."
+    ],
+    "payment": "Zahlungsmöglichkeiten",
+    "methods": "TWINT, Banküberweisung oder Barzahlung bei Abholung."
+  },
+  "en": {
+    "title": "How pre-orders work",
+    "steps": [
+      "Pre-orders depend on supplier availability. We’ll get back to you within 2–3 working days to confirm availability.",
+      "Once availability is confirmed, a 50% deposit is required.",
+      "The remaining 50% is due once the item is in Switzerland and ready for pickup or shipping."
+    ],
+    "payment": "Payment methods",
+    "methods": "TWINT, bank transfer, or cash at pickup."
+  },
+  "fr": {
+    "title": "Comment fonctionne la précommande",
+    "steps": [
+      "Les précommandes dépendent de la disponibilité chez le fournisseur. Nous vous informons de la disponibilité sous 2 à 3 jours ouvrables.",
+      "Une fois la disponibilité confirmée, un acompte de 50 % est demandé.",
+      "Les 50 % restants sont dus lorsque le bijou est arrivé en Suisse et prêt à être retiré ou expédié."
+    ],
+    "payment": "Moyens de paiement",
+    "methods": "TWINT, virement bancaire ou paiement en espèces lors du retrait."
+  },
+  "it": {
+    "title": "Come funziona il preordine",
+    "steps": [
+      "I preordini dipendono dalla disponibilità presso il fornitore. Vi comunicheremo la disponibilità entro 2–3 giorni lavorativi.",
+      "Una volta confermata la disponibilità, è richiesto un acconto del 50%.",
+      "Il restante 50% è dovuto quando il gioiello è arrivato in Svizzera ed è pronto per il ritiro o la spedizione."
+    ],
+    "payment": "Metodi di pagamento",
+    "methods": "TWINT, bonifico bancario o pagamento in contanti al ritiro."
+  }
+}[language];
+function preorderTerms() {
+  const panel = create("div","","order-terms");
+  const steps = create("ol","");
+  for (const step of orderTerms.steps) steps.append(create("li",step));
+  panel.append(create("strong",orderTerms.title),steps);
+  return panel;
+}
+$("preorder-terms").append(preorderTerms());
+$("payment-methods").append(create("strong",orderTerms.payment),document.createTextNode(" · " + orderTerms.methods));
 function showPhoto(container, listing, index = 0) {
   const source = listing.photos?.[index] ?? listing.image;
   if (!source) {
@@ -363,7 +419,7 @@ function openListing(listing) {
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",localized(listing,"spec")),create("p",listing.inStock ? t("In stock") : availability,"muted"),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),create("p",t("Listed prices include 8.1% Swiss VAT."),"muted"),actions);
+  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",localized(listing,"spec")),create("p",listing.inStock ? t("In stock") : availability,"muted"),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),create("p",t("Listed prices include 8.1% Swiss VAT."),"muted"),...(!listing.inStock ? [preorderTerms()] : []),create("p",orderTerms.methods,"muted"),actions);
   if (!detail.open) detail.showModal();
 }
 function render() {
