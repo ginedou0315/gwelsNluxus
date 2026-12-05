@@ -164,6 +164,8 @@ detail.addEventListener("close",() => opener?.focus());
 if (facebookPageUrl) {
   const link = create("a","Facebook Page");
   link.href = facebookPageUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
   document.querySelector("header nav").append(link);
 }
 render();
