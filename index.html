@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,7 +44,7 @@ dialog .art{width:100%;height:min(48vh,28rem);min-height:0;background:#160b16}
   <path d="M26 34 39 32 35 23 50 28 65 23 61 32 74 34 57 42 50 55 43 42 26 34 M39 32 50 28 61 32 57 42 43 42 39 32 M43 42 50 35 57 42 M39 32 50 35 61 32" fill="none" stroke="#240c23" stroke-width="1.2" stroke-linejoin="round"/>
   <text x="50" y="70" fill="#E3E974" font-family="Georgia, serif" font-size="18" text-anchor="middle">GNL</text>
   <text x="50" y="91" fill="#E3E974" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.6" text-anchor="middle">GWELS N LUXUS</text>
-</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav></header>
+</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="language-switch" lang="en" hreflang="en" href="?lang=en">English</a></nav></header>
 <section class="hero"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p></section>
 <main>
 <section id="featured" class="collection-section" aria-labelledby="featured-title">
@@ -91,10 +91,139 @@ const listings = [
   {id:"diamond-design-ring",photos:["images/diamond-ring-cover.webp"],type:"Rings",name:"Diamond Design Ring",price:1190,spec:"18k yellow gold · 0.500 ct natural diamonds · free size (adjustable) · 6.40 g"},
   {id:"diamond-pendant",photos:["images/pendant-cover.webp","images/pendant-1.webp","images/pendant-2.webp"],type:"Pendants",name:"Pink Gold Diamond Pendant",price:640,spec:"18k pink gold · 0.240 ct natural diamonds · 18 mm wide · 2.80 g"}
 ]; // Add a photo URL as image on each listing.
+const params = new URLSearchParams(location.search);
+const german = params.get("lang") !== "en";
+const translations = {
+  "Featured": "Highlights",
+  "In Stock": "Auf Lager",
+  "In stock": "Auf Lager",
+  "Pre-order": "Vorbestellung",
+  "Ring Size Finder": "Ringgrösse ermitteln",
+  "Facebook Page": "Facebook-Seite",
+  "Main navigation": "Hauptnavigation",
+  "The Jewelry Market": "Der Schmuckmarkt",
+  "Timeless Elegance. Lasting Value.": "Zeitlose Eleganz. Bleibender Wert.",
+  "Featured Jewelry": "Schmuck-Highlights",
+  "Browse the collection": "Kollektion entdecken",
+  "Search jewelry": "Schmuck suchen",
+  "Search by gemstone, metal or piece": "Nach Edelstein, Metall oder Schmuckstück suchen",
+  "Sort jewelry": "Schmuck sortieren",
+  "Price, low to high": "Preis aufsteigend",
+  "Price, high to low": "Preis absteigend",
+  "Filter by availability": "Nach Verfügbarkeit filtern",
+  "All": "Alle",
+  "On hand": "Auf Lager",
+  "Jewelry categories": "Schmuckkategorien",
+  "All jewelry": "Alle Schmuckstücke",
+  "Rings": "Ringe",
+  "Earrings": "Ohrringe",
+  "Bracelets": "Armbänder",
+  "Necklaces": "Halsketten",
+  "Pendants": "Anhänger",
+  "Meet-up and shipping": "Übergabe und Versand",
+  "Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.": "Persönliche Übergabe in Baden nach Vereinbarung. Versand innerhalb der Schweiz per Einschreiben mit der Schweizerischen Post. Die Versandkosten werden zum Kaufpreis hinzugerechnet.",
+  "Listed prices include 8.1% Swiss VAT.": "Die angegebenen Preise enthalten 8,1 % Schweizer MWST.",
+  "GwelsNLuxus · Switzerland": "GwelsNLuxus · Schweiz",
+  "Close listing": "Produktdetails schliessen",
+  "Close": "Schliessen",
+  "View details": "Details ansehen",
+  "Pre-order, subject to availability": "Vorbestellung · Je nach Verfügbarkeit",
+  "Product photos": "Produktbilder",
+  "Swipe or use the arrow keys to browse photos": "Wischen oder mit den Pfeiltasten durch die Bilder blättern",
+  "Previous photo": "Vorheriges Foto",
+  "Next photo": "Nächstes Foto",
+  "cover image": "Titelbild",
+  "photo ": "Foto ",
+  "Buy via WhatsApp": "Über WhatsApp kaufen",
+  "Inquire on WhatsApp": "Über WhatsApp anfragen",
+  "Copy purchase request": "Kaufanfrage kopieren",
+  "Copy inquiry": "Anfrage kopieren",
+  "Message copied": "Nachricht kopiert",
+  "Copy this message": "Diese Nachricht kopieren",
+  "Copy listing link": "Produktlink kopieren",
+  "Link copied": "Link kopiert",
+  "Listing link": "Produktlink",
+  " piece": " Schmuckstück",
+  " pieces": " Schmuckstücke",
+  "No in-stock pieces match your filters.": "Keine Artikel auf Lager entsprechen deinen Filtern.",
+  "No pieces currently listed in stock.": "Momentan sind keine Artikel auf Lager.",
+  "No pre-order pieces match your filters.": "Keine Vorbestellungen entsprechen deinen Filtern.",
+  "No pieces currently listed for pre-order.": "Momentan sind keine Artikel zur Vorbestellung verfügbar.",
+  "No featured pieces yet.": "Momentan gibt es keine Highlights.",
+  "View ": "Details zu "
+};
+const germanListings = {
+  "oval-cabochon-ruby-ring": [
+    "Ring mit ovalem Rubin-Cabochon",
+    "Natürlicher Rubin, 21,460 ct (Gewicht vom Verkäufer bestätigt) · Ovaler Cabochonschliff · Bleigefüllt · Pt900-Stempel · Gemmologischer Bericht von Diamond Pro Service Nr. 02222902"
+  ],
+  "platinum-gemstone-station-necklace": [
+    "Platin-Halskette mit Edelsteinen",
+    "45 cm lange Platinkette mit Peridot, Blautopas, Saphir, Citrin, Granat, Amethyst und Rubin. Bericht Nr. 02201344 von Diamond Pro Service identifiziert natürlichen Peridot im runden Mischschliff und vermerkt die Stempel Pt900 und Pt850. Die übrigen Edelsteine wurden vom Verkäufer angegeben."
+  ],
+  "natural-diamond-hoop-earrings": [
+    "Creolen mit natürlichen Diamanten",
+    "Creolen mit Klappverschluss und natürlichen Diamanten im runden Brillantschliff · Stempel K18WG (18 Karat Weissgold). Bericht Nr. 602806 vermerkt die Markierungen 0,25 und 0,25. Der herzförmige Ohrstecker im Tragefoto ist ein separates Schmuckstück."
+  ],
+  "gold-twisted-chain-bracelet": [
+    "Gedrehtes Kettenarmband aus 18 Karat Gold",
+    "18 cm langes Armband mit gedrehten Gliedern aus 18 Karat Gold und Federringverschluss. Das Endplättchen trägt den Stempel K18."
+  ],
+  "vintage-gold-earrings": [
+    "Ohrringe aus 18 Karat Gold im Vintage-Stil",
+    "Ohrstecker aus 18 Karat Gold mit offenen ovalen Fronten und Mittelsteg. Der kleine klare Ohrstecker im Tragefoto ist ein separates Schmuckstück."
+  ],
+  "lab-grown-diamond-studs": [
+    "Ohrstecker mit Labordiamanten",
+    "Labordiamanten im runden Brillantschliff · 1,010 ct und 1,015 ct (je ein Stein pro Ohrstecker) · Farbe D · Reinheit VS · Pt900-Stempel · Nur die runden Ohrstecker"
+  ],
+  "morganite-ring": [
+    "Morganit-Halo-Ring",
+    "18 Karat Roségold · 3,150 ct Morganit · 0,920 ct natürliche Diamanten"
+  ],
+  "ruby-bracelet": [
+    "Armband mit Rubinen und Diamanten",
+    "18 Karat Weissgold · 3,00 ct natürliche Rubine · 3,00 ct natürliche Diamanten · 18 cm · 8,20 g"
+  ],
+  "sapphire-necklace": [
+    "Halskette mit Saphir und Diamanten",
+    "18 Karat Weissgold · 5,600 ct natürlicher Saphir · 0,500 ct natürliche Diamanten · 45 cm, verstellbar · 7,70 g"
+  ],
+  "diamond-design-ring": [
+    "Designring mit Diamanten",
+    "18 Karat Gelbgold · 0,500 ct natürliche Diamanten · verstellbare Ringgrösse · 6,40 g"
+  ],
+  "diamond-pendant": [
+    "Anhänger aus Roségold mit Diamanten",
+    "18 Karat Roségold · 0,240 ct natürliche Diamanten · 18 mm breit · 2,80 g"
+  ]
+};
+const t = text => german ? translations[text] ?? text : text;
+const localized = (listing, key) => {
+  const translation = germanListings[listing.id];
+  return german && translation ? translation[key === "name" ? 0 : 1] : listing[key];
+};
+document.documentElement.lang = german ? "de-CH" : "en";
+document.title = (german ? "Schmuckmarkt" : "Jewelry Market") + " | GwelsNLuxus";
+const switchLink = document.getElementById("language-switch");
+const switchUrl = new URL(location.href);
+switchUrl.searchParams.set("lang", german ? "en" : "de");
+switchLink.href = switchUrl.href;
+switchLink.lang = switchLink.hreflang = german ? "en" : "de";
+switchLink.textContent = german ? "English" : "Deutsch";
+for (const element of document.querySelectorAll("header nav a:not(#language-switch), .hero h1, .hero p, main h2, main h3, #sort option, #availability-filters button, footer strong, footer p:not(:first-child), .close")) {
+  element.textContent = t(element.textContent.trim());
+}
+for (const element of document.querySelectorAll("[aria-label], [placeholder]")) {
+  for (const attribute of ["aria-label","placeholder"]) {
+    if (element.hasAttribute(attribute)) element.setAttribute(attribute,t(element.getAttribute(attribute)));
+  }
+}
+
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat("de-CH",{style:"currency",currency:"CHF",maximumFractionDigits:0});
 // Set inStock: true only after verifying the piece is on hand.
-const availability = "Pre-order, subject to availability";
+const availability = t("Pre-order, subject to availability");
 const detail = $("detail");
 let category = "All jewelry";
 let availabilityFilter = "all";
@@ -108,14 +237,14 @@ function create(tag, text, className) {
 function showPhoto(container, listing, index = 0) {
   const source = listing.photos?.[index] ?? listing.image;
   if (!source) {
-    container.textContent = listing.type;
+    container.textContent = t(listing.type);
     return;
   }
   const img = create("img","");
   img.src = source;
-  img.alt = listing.photos ? listing.name + " — " + (index === 0 ? "cover image" : "photo " + (index + 1)) : listing.name;
+  img.alt = listing.photos ? localized(listing,"name") + " — " + (index === 0 ? t("cover image") : t("photo ") + (index + 1)) : localized(listing,"name");
   img.loading = "lazy";
-  img.addEventListener("error", () => container.replaceChildren(listing.type), {once:true});
+  img.addEventListener("error", () => container.replaceChildren(t(listing.type)), {once:true});
   container.replaceChildren(img);
 }
 function photoGallery(listing) {
@@ -127,11 +256,11 @@ function photoGallery(listing) {
   }
 
   const gallery = create("section","","photo-gallery");
-  gallery.setAttribute("aria-label","Product photos");
+  gallery.setAttribute("aria-label",t("Product photos"));
   const track = create("div","","photo-track");
   track.tabIndex = 0;
   track.setAttribute("role","group");
-  track.setAttribute("aria-label","Swipe or use the arrow keys to browse photos");
+  track.setAttribute("aria-label",t("Swipe or use the arrow keys to browse photos"));
   listing.photos.forEach((source,index) => {
     const slide = create("div","","art");
     showPhoto(slide,listing,index);
@@ -142,8 +271,8 @@ function photoGallery(listing) {
   const previous = create("button","‹");
   const next = create("button","›");
   previous.type = next.type = "button";
-  previous.setAttribute("aria-label","Previous photo");
-  next.setAttribute("aria-label","Next photo");
+  previous.setAttribute("aria-label",t("Previous photo"));
+  next.setAttribute("aria-label",t("Next photo"));
   const counter = create("span","1 / " + photoCount);
   counter.setAttribute("aria-live","polite");
   const currentIndex = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
@@ -167,25 +296,28 @@ function photoGallery(listing) {
   return gallery;
 }
 function listingRequestAction(listing) {
-  const message = listing.inStock
-    ? "Hi, I'd like to buy the " + listing.name + " (" + money.format(listing.price) + "). Could you confirm availability and payment details?"
-    : "Hi, I'm interested in the " + listing.name + " (" + money.format(listing.price) + "). Is it available for pre-order?";
+  const product = localized(listing,"name") + " (" + money.format(listing.price) + ")";
+  const message = german
+    ? (listing.inStock ? "Hallo, ich möchte dieses Schmuckstück kaufen: " + product + ". Kannst du mir die Verfügbarkeit und die Zahlungsdetails bestätigen?" : "Hallo, ich interessiere mich für dieses Schmuckstück: " + product + ". Ist eine Vorbestellung möglich?")
+    : listing.inStock
+    ? "Hi, I'd like to buy the " + localized(listing,"name") + " (" + money.format(listing.price) + "). Could you confirm availability and payment details?"
+    : "Hi, I'm interested in the " + localized(listing,"name") + " (" + money.format(listing.price) + "). Is it available for pre-order?";
   if (whatsappNumber) {
-    const link = create("a",listing.inStock ? "Buy via WhatsApp" : "Inquire on WhatsApp","action primary");
+    const link = create("a",listing.inStock ? t("Buy via WhatsApp") : t("Inquire on WhatsApp"),"action primary");
     link.href = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message);
     return link;
   }
-  const button = create("button",listing.inStock ? "Copy purchase request" : "Copy inquiry","primary");
+  const button = create("button",listing.inStock ? t("Copy purchase request") : t("Copy inquiry"),"primary");
   button.type = "button";
   button.addEventListener("click",async () => {
     try {
       await navigator.clipboard.writeText(message);
-      button.textContent = "Message copied";
+      button.textContent = t("Message copied");
     } catch {
       const field = create("input","");
       field.value = message;
       field.readOnly = true;
-      field.setAttribute("aria-label","Copy this message");
+      field.setAttribute("aria-label",t("Copy this message"));
       button.replaceWith(field);
       field.select();
     }
@@ -194,28 +326,30 @@ function listingRequestAction(listing) {
 }
 function openListing(listing) {
   opener = document.activeElement;
-  const title = create("h2",listing.name);
+  const title = create("h2",localized(listing,"name"));
   title.id = "detail-title";
   const actions = create("div","","actions");
-  const share = create("button","Copy listing link");
+  const share = create("button",t("Copy listing link"));
   share.addEventListener("click",async () => {
     const url = new URL(location.href);
     url.searchParams.set("piece",listing.id);
     url.hash = "";
+    url.searchParams.set("lang",german ? "de" : "en");
+    url.searchParams.delete("updated");
     try {
       await navigator.clipboard.writeText(url.href);
-      share.textContent = "Link copied";
+      share.textContent = t("Link copied");
     } catch {
       const link = create("input","");
       link.value = url.href;
       link.readOnly = true;
-      link.setAttribute("aria-label","Listing link");
+      link.setAttribute("aria-label",t("Listing link"));
       share.replaceWith(link);
       link.select();
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),create("p","Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.","muted"),create("p","Listed prices include 8.1% Swiss VAT.","muted"),actions);
+  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",localized(listing,"spec")),create("p",listing.inStock ? t("In stock") : availability,"muted"),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),create("p",t("Listed prices include 8.1% Swiss VAT."),"muted"),actions);
   if (!detail.open) detail.showModal();
 }
 function render() {
@@ -225,15 +359,15 @@ function render() {
   $("in-stock").hidden = availabilityFilter === "pre-order";
   $("pre-order").hidden = availabilityFilter === "on-hand";
   const matches = listings.filter(item => (category === "All jewelry" || item.type === category) &&
-    query.split(/\s+/).every(word => (item.name + " " + item.spec + " " + item.type).toLowerCase().includes(word)));
+    query.split(/\s+/).every(word => (localized(item,"name") + " " + localized(item,"spec") + " " + t(item.type) + " " + item.type).toLowerCase().includes(word)));
   if (sort) matches.sort((a,b) => sort === "low" ? a.price-b.price : b.price-a.price);
   const visibleItems = availabilityFilter === "all" ? matches :
     matches.filter(item => (item.inStock === true) === (availabilityFilter === "on-hand"));
-  $("count").textContent = visibleItems.length + (visibleItems.length === 1 ? " piece" : " pieces");
+  $("count").textContent = visibleItems.length + (visibleItems.length === 1 ? t(" piece") : t(" pieces"));
   renderSection("stock-grid",matches.filter(item => item.inStock === true),
-    filtering ? "No in-stock pieces match your filters." : "No pieces currently listed in stock.");
+    filtering ? t("No in-stock pieces match your filters.") : t("No pieces currently listed in stock."));
   renderSection("preorder-grid",matches.filter(item => item.inStock !== true),
-    filtering ? "No pre-order pieces match your filters." : "No pieces currently listed for pre-order.");
+    filtering ? t("No pre-order pieces match your filters.") : t("No pieces currently listed for pre-order."));
 }
 function renderSection(id,items,emptyMessage) {
   $(id).replaceChildren(...(items.length ? items.map(renderCard) : [create("p",emptyMessage,"empty")]));
@@ -241,19 +375,20 @@ function renderSection(id,items,emptyMessage) {
 function renderCard(item) {
   const card = $("card").content.cloneNode(true);
   card.querySelector(".art").replaceWith(photoGallery(item));
-  card.querySelector(".tag").textContent = item.inStock ? "In stock" : "Pre-order";
-  card.querySelector("h3").textContent = item.name;
+  card.querySelector(".tag").textContent = item.inStock ? t("In stock") : t("Pre-order");
+  card.querySelector("h3").textContent = localized(item,"name");
   card.querySelector(".price").textContent = money.format(item.price);
-  card.querySelector(".muted").textContent = item.spec;
+  card.querySelector(".muted").textContent = localized(item,"spec");
   const button = card.querySelector(".body button");
-  button.setAttribute("aria-label","View " + item.name);
+  button.textContent = t(t("View details"));
+  button.setAttribute("aria-label",t("View ") + localized(item,"name"));
   button.addEventListener("click",() => openListing(item));
   card.querySelector(".actions").append(listingRequestAction(item));
   return card;
 }
 
 for (const type of ["All jewelry",...new Set(listings.map(item => item.type))]) {
-  const button = create("button",type);
+  const button = create("button",t(type));
   button.setAttribute("aria-pressed",String(type === category));
   button.addEventListener("click",() => {
     category = type;
@@ -282,13 +417,13 @@ $("search").addEventListener("input",render);
 $("sort").addEventListener("change",render);
 detail.addEventListener("close",() => opener?.focus());
 if (facebookPageUrl) {
-  const link = create("a","Facebook Page");
+  const link = create("a",t("Facebook Page"));
   link.href = facebookPageUrl;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   document.querySelector("header nav").append(link);
 }
-renderSection("featured-grid",listings.filter(item => item.featured === true),"No featured pieces yet.");
+renderSection("featured-grid",listings.filter(item => item.featured === true),t("No featured pieces yet."));
 render();
 const selected = listings.find(item => item.id === new URLSearchParams(location.search).get("piece"));
 if (selected) openListing(selected);
