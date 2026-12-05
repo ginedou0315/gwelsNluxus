@@ -14,6 +14,13 @@ dialog{width:min(34rem,calc(100% - 2rem));max-height:90vh;border:1px solid var(-
 .brand{display:inline-flex;align-items:center;gap:.7rem;line-height:1.15}
 .brand-mark{width:66px;height:66px;flex:none}
 header a:focus-visible{outline-color:var(--lime)}
+.card .art{aspect-ratio:1;min-height:0}
+.art img{display:block;aspect-ratio:auto;object-fit:contain}
+dialog .art{height:min(48vh,28rem);min-height:0;background:#160b16}
+dialog .art img{min-height:0;max-height:100%;min-width:0}
+.photo-controls{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.photo-controls[hidden]{display:none}
+.photo-controls button{padding:.4rem .65rem}
 </style>
 </head>
 <body>
@@ -41,11 +48,11 @@ header a:focus-visible{outline-color:var(--lime)}
 const whatsappNumber = "41768292353"; // International digits only, e.g. 41 followed by the Swiss number without its leading zero.
 const facebookPageUrl = "https://www.facebook.com/share/14uhtrZQ8QT/?mibextid=wwXIfr"; // Public Gwels N’ Luxus Facebook Page URL.
 const listings = [
-  {id:"morganite-ring",type:"Rings",name:"Morganite Halo Ring",price:1570,spec:"18k pink gold · 3.150 ct morganite · 0.920 ct natural diamonds"},
-  {id:"ruby-bracelet",type:"Bracelets",name:"Ruby and Diamond Bracelet",price:2390,spec:"18k white gold · 3.00 ct natural ruby · 3.00 ct natural diamonds · 18 cm · 8.20 g"},
+  {id:"morganite-ring",photos:["images/morganite-cover.webp","images/morganite-1.jpeg","images/morganite-2.jpeg","images/morganite-3.jpeg"],type:"Rings",name:"Morganite Halo Ring",price:1570,spec:"18k pink gold · 3.150 ct morganite · 0.920 ct natural diamonds"},
+  {id:"ruby-bracelet",photos:["images/ruby-cover.webp","images/ruby-1.webp","images/ruby-2.jpeg"],type:"Bracelets",name:"Ruby and Diamond Bracelet",price:2390,spec:"18k white gold · 3.00 ct natural ruby · 3.00 ct natural diamonds · 18 cm · 8.20 g"},
   {id:"sapphire-necklace",type:"Necklaces",name:"Sapphire and Diamond Necklace",price:1950,spec:"18k white gold · 5.600 ct natural sapphire · 0.500 ct natural diamonds · 45 cm adjustable · 7.70 g"},
   {id:"diamond-design-ring",type:"Rings",name:"Diamond Design Ring",price:1190,spec:"18k gold · 0.500 ct natural diamonds · free size · 6.40 g"},
-  {id:"diamond-pendant",type:"Pendants",name:"Pink Gold Diamond Pendant",price:640,spec:"18k pink gold · 0.240 ct natural diamonds · 18 mm wide · 2.80 g"}
+  {id:"diamond-pendant",photos:["images/pendant-cover.webp","images/pendant-1.webp","images/pendant-2.webp"],type:"Pendants",name:"Pink Gold Diamond Pendant",price:640,spec:"18k pink gold · 0.240 ct natural diamonds · 18 mm wide · 2.80 g"}
 ]; // Add a photo URL as image on each listing.
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat("de-CH",{style:"currency",currency:"CHF",maximumFractionDigits:0});
@@ -60,17 +67,36 @@ function create(tag, text, className) {
   if (className) element.className = className;
   return element;
 }
-function showPhoto(container, listing) {
-  if (!listing.image) {
+function showPhoto(container, listing, index = 0) {
+  const source = listing.photos?.[index] ?? listing.image;
+  if (!source) {
     container.textContent = listing.type;
     return;
   }
   const img = create("img","");
-  img.src = listing.image;
-  img.alt = listing.name;
+  img.src = source;
+  img.alt = listing.photos ? listing.name + " — " + (index === 0 ? "cover image" : "photo " + (index + 1)) : listing.name;
   img.loading = "lazy";
   img.addEventListener("error", () => container.replaceChildren(listing.type), {once:true});
   container.replaceChildren(img);
+}
+function photoGallery(art,listing) {
+  const controls = create("div","","photo-controls");
+  const photos = listing.photos ?? [];
+  controls.hidden = photos.length < 2;
+  photos.forEach((source,index) => {
+    const button = create("button",index === 0 ? "Cover" : "Photo " + (index + 1));
+    button.type = "button";
+    button.setAttribute("aria-pressed",String(index === 0));
+    button.addEventListener("click",() => {
+      showPhoto(art,listing,index);
+      for (const sibling of controls.children) {
+        sibling.setAttribute("aria-pressed",String(sibling === button));
+      }
+    });
+    controls.append(button);
+  });
+  return controls;
 }
 function listingRequestAction(listing) {
   const message = listing.inStock
@@ -123,7 +149,7 @@ function openListing(listing) {
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,art,create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),actions);
+  $("detail-body").replaceChildren(title,art,photoGallery(art,listing),create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),actions);
   if (!detail.open) detail.showModal();
 }
 function render() {
