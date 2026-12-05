@@ -18,9 +18,12 @@ header a:focus-visible{outline-color:var(--lime)}
 .art img{display:block;aspect-ratio:auto;object-fit:contain}
 dialog .art{height:min(48vh,28rem);min-height:0;background:#160b16}
 dialog .art img{min-height:0;max-height:100%;min-width:0}
-.photo-controls{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
-.photo-controls[hidden]{display:none}
-.photo-controls button{padding:.4rem .65rem}
+.photo-gallery{clear:both;margin-top:1rem}
+.photo-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:8px;scrollbar-width:none}
+.photo-track::-webkit-scrollbar{display:none}
+dialog .photo-track .art{flex:0 0 100%;min-width:0;margin-top:0;scroll-snap-align:start}
+.photo-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem}
+.photo-controls button{min-width:44px;min-height:44px;padding:.4rem .65rem}
 .collection-section{margin-block:0 2.5rem;scroll-margin-top:1rem}
 .collection-section h2,.collection-section h3.section-title{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.15rem);margin:0 0 .8rem}
 .collection-section .empty{margin:.15rem 0;color:var(--muted)}
@@ -105,23 +108,53 @@ function showPhoto(container, listing, index = 0) {
   img.addEventListener("error", () => container.replaceChildren(listing.type), {once:true});
   container.replaceChildren(img);
 }
-function photoGallery(art,listing) {
-  const controls = create("div","","photo-controls");
-  const photos = listing.photos ?? [];
-  controls.hidden = photos.length < 2;
-  photos.forEach((source,index) => {
-    const button = create("button",index === 0 ? "Cover" : "Photo " + (index + 1));
-    button.type = "button";
-    button.setAttribute("aria-pressed",String(index === 0));
-    button.addEventListener("click",() => {
-      showPhoto(art,listing,index);
-      for (const sibling of controls.children) {
-        sibling.setAttribute("aria-pressed",String(sibling === button));
-      }
-    });
-    controls.append(button);
+function photoGallery(listing) {
+  const photoCount = listing.photos?.length ?? 0;
+  if (photoCount < 2) {
+    const art = create("div","","art");
+    showPhoto(art,listing);
+    return art;
+  }
+
+  const gallery = create("section","","photo-gallery");
+  gallery.setAttribute("aria-label","Product photos");
+  const track = create("div","","photo-track");
+  track.tabIndex = 0;
+  track.setAttribute("role","group");
+  track.setAttribute("aria-label","Swipe or use the arrow keys to browse photos");
+  listing.photos.forEach((source,index) => {
+    const slide = create("div","","art");
+    showPhoto(slide,listing,index);
+    track.append(slide);
   });
-  return controls;
+
+  const controls = create("div","","photo-controls");
+  const previous = create("button","‹");
+  const next = create("button","›");
+  previous.type = next.type = "button";
+  previous.setAttribute("aria-label","Previous photo");
+  next.setAttribute("aria-label","Next photo");
+  const counter = create("span","1 / " + photoCount);
+  counter.setAttribute("aria-live","polite");
+  const currentIndex = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+  const step = direction => {
+    const index = (currentIndex() + direction + photoCount) % photoCount;
+    track.scrollTo({left:index * track.clientWidth});
+  };
+  previous.addEventListener("click",() => step(-1));
+  next.addEventListener("click",() => step(1));
+  track.addEventListener("keydown",event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  track.addEventListener("scroll",() => {
+    const label = (currentIndex() + 1) + " / " + photoCount;
+    if (counter.textContent !== label) counter.textContent = label;
+  },{passive:true});
+  controls.append(previous,counter,next);
+  gallery.append(track,controls);
+  return gallery;
 }
 function listingRequestAction(listing) {
   const message = listing.inStock
@@ -153,8 +186,6 @@ function openListing(listing) {
   opener = document.activeElement;
   const title = create("h2",listing.name);
   title.id = "detail-title";
-  const art = create("div","","art");
-  showPhoto(art,listing);
   const actions = create("div","","actions");
   const share = create("button","Copy listing link");
   share.addEventListener("click",async () => {
@@ -174,7 +205,7 @@ function openListing(listing) {
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,art,photoGallery(art,listing),create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),actions);
+  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",listing.spec),create("p",listing.inStock ? "In stock" : availability,"muted"),actions);
   if (!detail.open) detail.showModal();
 }
 function render() {
