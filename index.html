@@ -34,6 +34,15 @@ dialog .art{width:100%;height:min(48vh,28rem);min-height:0;background:#160b16}
 .collection-section{margin-block:0 2.5rem;scroll-margin-top:1rem}
 .collection-section h2,.collection-section h3.section-title{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.15rem);margin:0 0 .8rem}
 .collection-section .empty{margin:.15rem 0;color:var(--muted)}
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+header nav{justify-content:center}
+#language-switch{grid-column:3;grid-row:1;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;border:1px solid var(--lime);border-radius:8px;color:var(--lime);white-space:nowrap}
+#language-switch:hover{background:var(--lime);color:#100a10;text-decoration:none}
+@media (max-width:760px){
+  header{grid-template-columns:minmax(0,1fr) auto}
+  header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+  #language-switch{grid-column:2}
+}
 </style>
 </head>
 <body>
@@ -44,7 +53,7 @@ dialog .art{width:100%;height:min(48vh,28rem);min-height:0;background:#160b16}
   <path d="M26 34 39 32 35 23 50 28 65 23 61 32 74 34 57 42 50 55 43 42 26 34 M39 32 50 28 61 32 57 42 43 42 39 32 M43 42 50 35 57 42 M39 32 50 35 61 32" fill="none" stroke="#240c23" stroke-width="1.2" stroke-linejoin="round"/>
   <text x="50" y="70" fill="#E3E974" font-family="Georgia, serif" font-size="18" text-anchor="middle">GNL</text>
   <text x="50" y="91" fill="#E3E974" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.6" text-anchor="middle">GWELS N LUXUS</text>
-</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="language-switch" lang="en" hreflang="en" href="?lang=en">English</a></nav></header>
+</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav><a id="language-switch" lang="en" hreflang="en" href="?lang=en">English</a></header>
 <section class="hero"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p></section>
 <main>
 <section id="featured" class="collection-section" aria-labelledby="featured-title">
