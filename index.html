@@ -21,7 +21,10 @@ dialog .art img{min-height:0;max-height:100%;min-width:0}
 .photo-gallery{clear:both;margin-top:1rem}
 .photo-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:8px;scrollbar-width:none}
 .photo-track::-webkit-scrollbar{display:none}
-dialog .photo-track .art{flex:0 0 100%;min-width:0;margin-top:0;scroll-snap-align:start}
+.photo-track .art{flex:0 0 100%;min-width:0;margin-top:0;scroll-snap-align:start}
+.card .photo-gallery{margin-top:0;min-width:0}
+.card .photo-track{border-radius:0}
+.card .photo-controls{margin:.4rem .75rem 0}
 .photo-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem}
 .photo-controls button{min-width:44px;min-height:44px;padding:.4rem .65rem}
 .collection-section{margin-block:0 2.5rem;scroll-margin-top:1rem}
@@ -72,11 +75,11 @@ dialog .photo-track .art{flex:0 0 100%;min-width:0;margin-top:0;scroll-snap-alig
 const whatsappNumber = "41768292353"; // International digits only, e.g. 41 followed by the Swiss number without its leading zero.
 const facebookPageUrl = "https://www.facebook.com/share/14uhtrZQ8QT/?mibextid=wwXIfr"; // Public Gwels N’ Luxus Facebook Page URL.
 const listings = [
-  {"id":"gold-twisted-chain-bracelet","type":"Bracelets","name":"18k Gold Twisted Chain Bracelet","price":190,"inStock":true,"spec":"18 cm bracelet with twisted 18k gold links and a spring-ring clasp. The end tab is stamped K18.","photos":["images/gold-twisted-chain-bracelet-cover-soft.webp","images/gold-twisted-chain-bracelet-wrist-soft.webp","images/gold-twisted-chain-bracelet-clasp-soft.webp","images/gold-twisted-chain-bracelet-stamp-soft.webp","images/gold-twisted-chain-bracelet-links-soft.webp"]},
-  {"id":"vintage-gold-earrings","type":"Earrings","name":"18k Gold Vintage-Style Earrings","price":290,"inStock":true,"spec":"18k gold studs with open oval fronts and a bar across the centre. The small clear stud in the worn photo is a separate piece.","photos":["images/vintage-gold-earrings-cover-soft.webp","images/vintage-gold-earrings-front-soft.webp","images/vintage-gold-earrings-angle-soft.webp","images/vintage-gold-earrings-side-soft.webp","images/vintage-gold-earrings-worn-soft.webp"]},
-  {"id":"lab-grown-diamond-studs",featured:true,inStock:true,"type":"Earrings","name":"Lab-Grown Diamond Stud Earrings","price":1390,"spec":"Round brilliant-cut lab-grown diamonds · 1.010 ct and 1.015 ct (one per stud) · D colour · VS clarity · Pt900 mark · Round studs only","photos":["images/lab-studs-cover-soft.webp","images/lab-studs-1-soft.webp","images/lab-studs-2-soft.webp","images/lab-studs-3-soft.webp","images/lab-studs-4-soft.webp","images/lab-studs-report.jpeg"]},
-  {id:"morganite-ring",featured:true,photos:["images/morganite-cover.webp","images/morganite-1-soft.webp","images/morganite-2-soft.webp","images/morganite-3-soft.webp"],type:"Rings",name:"Morganite Halo Ring",price:1570,spec:"18k pink gold · 3.150 ct morganite · 0.920 ct natural diamonds"},
-  {id:"ruby-bracelet",photos:["images/ruby-cover.webp","images/ruby-1-soft.webp","images/ruby-2-soft.webp"],type:"Bracelets",name:"Ruby and Diamond Bracelet",price:2390,spec:"18k white gold · 3.00 ct natural ruby · 3.00 ct natural diamonds · 18 cm · 8.20 g"},
+  {"id":"gold-twisted-chain-bracelet","type":"Bracelets","name":"18k Gold Twisted Chain Bracelet","price":190,"inStock":true,"spec":"18 cm bracelet with twisted 18k gold links and a spring-ring clasp. The end tab is stamped K18.","photos":["images/gold-twisted-chain-bracelet-cover-soft.webp","images/gold-twisted-chain-bracelet-wrist-gentle.webp","images/gold-twisted-chain-bracelet-clasp-gentle.webp","images/gold-twisted-chain-bracelet-stamp-soft.webp","images/gold-twisted-chain-bracelet-links-soft.webp"]},
+  {"id":"vintage-gold-earrings","type":"Earrings","name":"18k Gold Vintage-Style Earrings","price":290,"inStock":true,"spec":"18k gold studs with open oval fronts and a bar across the centre. The small clear stud in the worn photo is a separate piece.","photos":["images/vintage-gold-earrings-cover-soft.webp","images/vintage-gold-earrings-front-soft.webp","images/vintage-gold-earrings-angle-soft.webp","images/vintage-gold-earrings-side-soft.webp","images/vintage-gold-earrings-worn-gentle.webp"]},
+  {"id":"lab-grown-diamond-studs",featured:true,inStock:true,"type":"Earrings","name":"Lab-Grown Diamond Stud Earrings","price":1390,"spec":"Round brilliant-cut lab-grown diamonds · 1.010 ct and 1.015 ct (one per stud) · D colour · VS clarity · Pt900 mark · Round studs only","photos":["images/lab-studs-cover-soft.webp","images/lab-studs-1-soft.webp","images/lab-studs-2-soft.webp","images/lab-studs-3-soft.webp","images/lab-studs-4-gentle.webp","images/lab-studs-report.jpeg"]},
+  {id:"morganite-ring",featured:true,photos:["images/morganite-cover.webp","images/morganite-1-gentle.webp","images/morganite-2-gentle.webp","images/morganite-3-gentle.webp"],type:"Rings",name:"Morganite Halo Ring",price:1570,spec:"18k pink gold · 3.150 ct morganite · 0.920 ct natural diamonds"},
+  {id:"ruby-bracelet",photos:["images/ruby-cover.webp","images/ruby-1-gentle.webp","images/ruby-2-gentle.webp"],type:"Bracelets",name:"Ruby and Diamond Bracelet",price:2390,spec:"18k white gold · 3.00 ct natural ruby · 3.00 ct natural diamonds · 18 cm · 8.20 g"},
   {id:"sapphire-necklace",featured:true,photos:["images/sapphire-cover.webp"],type:"Necklaces",name:"Sapphire and Diamond Necklace",price:1950,spec:"18k white gold · 5.600 ct natural sapphire · 0.500 ct natural diamonds · 45 cm adjustable · 7.70 g"},
   {id:"diamond-design-ring",photos:["images/diamond-ring-cover.webp"],type:"Rings",name:"Diamond Design Ring",price:1190,spec:"18k yellow gold · 0.500 ct natural diamonds · free size (adjustable) · 6.40 g"},
   {id:"diamond-pendant",photos:["images/pendant-cover.webp","images/pendant-1.webp","images/pendant-2.webp"],type:"Pendants",name:"Pink Gold Diamond Pendant",price:640,spec:"18k pink gold · 0.240 ct natural diamonds · 18 mm wide · 2.80 g"}
@@ -230,12 +233,12 @@ function renderSection(id,items,emptyMessage) {
 }
 function renderCard(item) {
   const card = $("card").content.cloneNode(true);
-  showPhoto(card.querySelector(".art"),item);
+  card.querySelector(".art").replaceWith(photoGallery(item));
   card.querySelector(".tag").textContent = item.inStock ? "In stock" : "Pre-order";
   card.querySelector("h3").textContent = item.name;
   card.querySelector(".price").textContent = money.format(item.price);
   card.querySelector(".muted").textContent = item.spec;
-  const button = card.querySelector("button");
+  const button = card.querySelector(".body button");
   button.setAttribute("aria-label","View " + item.name);
   button.addEventListener("click",() => openListing(item));
   card.querySelector(".actions").append(listingRequestAction(item));
