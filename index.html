@@ -34,14 +34,25 @@ dialog .art{width:100%;height:min(48vh,28rem);min-height:0;background:#160b16}
 .collection-section{margin-block:0 2.5rem;scroll-margin-top:1rem}
 .collection-section h2,.collection-section h3.section-title{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.15rem);margin:0 0 .8rem}
 .collection-section .empty{margin:.15rem 0;color:var(--muted)}
-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
-header nav{justify-content:center}
+header{display:grid;grid-template-columns:1fr auto 1fr;gap:.75rem}
+header .brand{grid-column:2;grid-row:1;justify-self:center}
+#site-menu{position:relative;grid-column:1;grid-row:1;justify-self:start}
+#site-menu summary{list-style:none;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.4rem .65rem;border:1px solid var(--lime);border-radius:8px;color:var(--lime);cursor:pointer}
+#site-menu summary::-webkit-details-marker{display:none}
+#site-menu summary:focus-visible{outline-color:var(--lime)}
+#site-menu nav{position:absolute;z-index:5;top:calc(100% + .5rem);left:0;display:grid;gap:.1rem;min-width:13rem;padding:.4rem;background:#100a10;border:1px solid var(--line);border-radius:8px;box-shadow:0 .5rem 1.5rem #0004}
+#site-menu:not([open]) nav{display:none}
+#site-menu nav a{display:block;padding:.65rem .75rem;border-radius:5px}
+#site-menu nav a:hover{background:#342032}
+
 #language-switch{grid-column:3;grid-row:1;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;border:1px solid var(--lime);border-radius:8px;color:var(--lime);background:#100a10;white-space:nowrap}
 #language-switch:hover{background:var(--lime);color:#100a10;text-decoration:none}
-@media (max-width:760px){
-  header{grid-template-columns:minmax(0,1fr) auto}
-  header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}
-  #language-switch{grid-column:2}
+@media (max-width:560px){
+  header{grid-template-columns:auto minmax(0,1fr) auto;gap:.45rem;padding:.65rem .75rem}
+  header .brand{gap:.3rem;font-size:1rem;text-align:center}
+  header .brand-mark{width:34px;height:34px}
+  #language-switch{padding:.4rem .35rem}
+  #site-menu summary{padding:.4rem .35rem;gap:.3rem}
 }
 .order-terms{margin:0 0 1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:8px;background:white}
 .order-terms p{margin:.35rem 0}
@@ -50,14 +61,14 @@ header nav{justify-content:center}
 </style>
 </head>
 <body>
-<header><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav></details><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
   <circle cx="50" cy="50" r="49" fill="#080609"/>
   <circle cx="50" cy="47" r="35" fill="none" stroke="#E3E974" stroke-width="1.6"/>
   <path d="M26 34 35 23 50 20 65 23 74 34 50 55Z" fill="#C400A8" stroke="#080609" stroke-width="1.6" stroke-linejoin="round"/>
   <path d="M26 34 39 32 35 23 50 28 65 23 61 32 74 34 57 42 50 55 43 42 26 34 M39 32 50 28 61 32 57 42 43 42 39 32 M43 42 50 35 57 42 M39 32 50 35 61 32" fill="none" stroke="#240c23" stroke-width="1.2" stroke-linejoin="round"/>
   <text x="50" y="70" fill="#E3E974" font-family="Georgia, serif" font-size="18" text-anchor="middle">GNL</text>
   <text x="50" y="91" fill="#E3E974" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.6" text-anchor="middle">GWELS N LUXUS</text>
-</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav><select id="language-switch" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option></select></header>
+</svg><span>Gwels N’ Luxus</span></a><select id="language-switch" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option></select></header>
 <section class="hero"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p></section>
 <main>
 <section id="featured" class="collection-section" aria-labelledby="featured-title">
@@ -493,6 +504,22 @@ if (facebookPageUrl) {
   link.rel = "noopener noreferrer";
   document.querySelector("header nav").append(link);
 }
+const siteMenu = $("site-menu");
+const menuToggle = siteMenu.querySelector("summary");
+$("menu-label").textContent = {de:"Menü",en:"Menu",fr:"Menu",it:"Menu"}[language];
+siteMenu.querySelector("nav").addEventListener("click",event => {
+  if (event.target.closest("a")) siteMenu.open = false;
+});
+siteMenu.addEventListener("keydown",event => {
+  if (event.key === "Escape" && siteMenu.open) {
+    event.preventDefault();
+    siteMenu.open = false;
+    menuToggle.focus();
+  }
+});
+document.addEventListener("click",event => {
+  if (siteMenu.open && !siteMenu.contains(event.target)) siteMenu.open = false;
+});
 renderSection("featured-grid",listings.filter(item => item.featured === true),t("No featured pieces yet."));
 render();
 const selected = listings.find(item => item.id === new URLSearchParams(location.search).get("piece"));
