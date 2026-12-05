@@ -36,7 +36,7 @@ dialog .art{width:100%;height:min(48vh,28rem);min-height:0;background:#160b16}
 .collection-section .empty{margin:.15rem 0;color:var(--muted)}
 header{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 header nav{justify-content:center}
-#language-switch{grid-column:3;grid-row:1;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;border:1px solid var(--lime);border-radius:8px;color:var(--lime);white-space:nowrap}
+#language-switch{grid-column:3;grid-row:1;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;border:1px solid var(--lime);border-radius:8px;color:var(--lime);background:#100a10;white-space:nowrap}
 #language-switch:hover{background:var(--lime);color:#100a10;text-decoration:none}
 @media (max-width:760px){
   header{grid-template-columns:minmax(0,1fr) auto}
@@ -53,7 +53,7 @@ header nav{justify-content:center}
   <path d="M26 34 39 32 35 23 50 28 65 23 61 32 74 34 57 42 50 55 43 42 26 34 M39 32 50 28 61 32 57 42 43 42 39 32 M43 42 50 35 57 42 M39 32 50 35 61 32" fill="none" stroke="#240c23" stroke-width="1.2" stroke-linejoin="round"/>
   <text x="50" y="70" fill="#E3E974" font-family="Georgia, serif" font-size="18" text-anchor="middle">GNL</text>
   <text x="50" y="91" fill="#E3E974" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.6" text-anchor="middle">GWELS N LUXUS</text>
-</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav><a id="language-switch" lang="en" hreflang="en" href="?lang=en">English</a></header>
+</svg><span>Gwels N’ Luxus</span></a><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav><select id="language-switch" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option></select></header>
 <section class="hero"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p></section>
 <main>
 <section id="featured" class="collection-section" aria-labelledby="featured-title">
@@ -101,7 +101,8 @@ const listings = [
   {id:"diamond-pendant",photos:["images/pendant-cover.webp","images/pendant-1.webp","images/pendant-2.webp"],type:"Pendants",name:"Pink Gold Diamond Pendant",price:640,spec:"18k pink gold · 0.240 ct natural diamonds · 18 mm wide · 2.80 g"}
 ]; // Add a photo URL as image on each listing.
 const params = new URLSearchParams(location.search);
-const german = params.get("lang") !== "en";
+const languages = ["de","en","fr","it"];
+const language = languages.includes(params.get("lang")) ? params.get("lang") : "de";
 const translations = {
   "Featured": "Highlights",
   "In Stock": "Auf Lager",
@@ -207,19 +208,20 @@ const germanListings = {
     "18 Karat Roségold · 0,240 ct natürliche Diamanten · 18 mm breit · 2,80 g"
   ]
 };
-const t = text => german ? translations[text] ?? text : text;
-const localized = (listing, key) => {
-  const translation = germanListings[listing.id];
-  return german && translation ? translation[key === "name" ? 0 : 1] : listing[key];
-};
-document.documentElement.lang = german ? "de-CH" : "en";
-document.title = (german ? "Schmuckmarkt" : "Jewelry Market") + " | GwelsNLuxus";
-const switchLink = document.getElementById("language-switch");
-const switchUrl = new URL(location.href);
-switchUrl.searchParams.set("lang", german ? "en" : "de");
-switchLink.href = switchUrl.href;
-switchLink.lang = switchLink.hreflang = german ? "en" : "de";
-switchLink.textContent = german ? "English" : "Deutsch";
+const dictionaries = {de:translations,fr:{"Featured":"À découvrir","In Stock":"En stock","In stock":"En stock","Pre-order":"Précommande","Ring Size Finder":"Trouver sa taille de bague","Facebook Page":"Page Facebook","Main navigation":"Navigation principale","The Jewelry Market":"La boutique de bijoux","Timeless Elegance. Lasting Value.":"Une élégance intemporelle. Une valeur durable.","Featured Jewelry":"Bijoux à découvrir","Browse the collection":"Découvrir la collection","Search jewelry":"Rechercher un bijou","Search by gemstone, metal or piece":"Rechercher par pierre, métal ou bijou","Sort jewelry":"Trier les bijoux","Price, low to high":"Prix croissant","Price, high to low":"Prix décroissant","Filter by availability":"Filtrer par disponibilité","All":"Tous","On hand":"En stock","Jewelry categories":"Catégories de bijoux","All jewelry":"Tous les bijoux","Rings":"Bagues","Earrings":"Boucles d’oreilles","Bracelets":"Bracelets","Necklaces":"Colliers","Pendants":"Pendentifs","Meet-up and shipping":"Remise en main propre et livraison","Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.":"Remise en main propre à Baden sur rendez-vous. Envoi en Suisse en recommandé par La Poste Suisse. Les frais d’envoi s’ajoutent au prix d’achat.","Listed prices include 8.1% Swiss VAT.":"Les prix affichés incluent la TVA suisse de 8,1 %.","GwelsNLuxus · Switzerland":"GwelsNLuxus · Suisse","Close listing":"Fermer la fiche produit","Close":"Fermer","View details":"Voir les détails","Pre-order, subject to availability":"Précommande · Sous réserve de disponibilité","Product photos":"Photos du produit","Swipe or use the arrow keys to browse photos":"Balayez ou utilisez les flèches pour parcourir les photos","Previous photo":"Photo précédente","Next photo":"Photo suivante","cover image":"photo de couverture","photo ":"photo ","Buy via WhatsApp":"Acheter via WhatsApp","Inquire on WhatsApp":"Demander via WhatsApp","Copy purchase request":"Copier la demande d’achat","Copy inquiry":"Copier la demande","Message copied":"Message copié","Copy this message":"Copier ce message","Copy listing link":"Copier le lien du produit","Link copied":"Lien copié","Listing link":"Lien du produit"," piece":" bijou"," pieces":" bijoux","No in-stock pieces match your filters.":"Aucun bijou en stock ne correspond à vos filtres.","No pieces currently listed in stock.":"Aucun bijou en stock actuellement.","No pre-order pieces match your filters.":"Aucun bijou en précommande ne correspond à vos filtres.","No pieces currently listed for pre-order.":"Aucun bijou disponible en précommande actuellement.","No featured pieces yet.":"Aucun bijou à découvrir pour le moment.","View ":"Voir "},it:{"Featured":"In evidenza","In Stock":"Disponibile","In stock":"Disponibile","Pre-order":"Preordine","Ring Size Finder":"Trova la misura dell’anello","Facebook Page":"Pagina Facebook","Main navigation":"Navigazione principale","The Jewelry Market":"La boutique dei gioielli","Timeless Elegance. Lasting Value.":"Eleganza senza tempo. Valore duraturo.","Featured Jewelry":"Gioielli in evidenza","Browse the collection":"Scopri la collezione","Search jewelry":"Cerca un gioiello","Search by gemstone, metal or piece":"Cerca per pietra, metallo o gioiello","Sort jewelry":"Ordina i gioielli","Price, low to high":"Prezzo crescente","Price, high to low":"Prezzo decrescente","Filter by availability":"Filtra per disponibilità","All":"Tutti","On hand":"Disponibile","Jewelry categories":"Categorie di gioielli","All jewelry":"Tutti i gioielli","Rings":"Anelli","Earrings":"Orecchini","Bracelets":"Bracciali","Necklaces":"Collane","Pendants":"Ciondoli","Meet-up and shipping":"Consegna a mano e spedizione","Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.":"Consegna a mano a Baden su appuntamento. Spedizione in Svizzera tramite raccomandata con La Posta Svizzera. Le spese di spedizione si aggiungono al prezzo di acquisto.","Listed prices include 8.1% Swiss VAT.":"I prezzi indicati includono l’IVA svizzera dell’8,1 %.","GwelsNLuxus · Switzerland":"GwelsNLuxus · Svizzera","Close listing":"Chiudi la scheda prodotto","Close":"Chiudi","View details":"Vedi dettagli","Pre-order, subject to availability":"Preordine · Soggetto a disponibilità","Product photos":"Foto del prodotto","Swipe or use the arrow keys to browse photos":"Scorri o usa i tasti freccia per sfogliare le foto","Previous photo":"Foto precedente","Next photo":"Foto successiva","cover image":"foto di copertina","photo ":"foto ","Buy via WhatsApp":"Acquista via WhatsApp","Inquire on WhatsApp":"Chiedi via WhatsApp","Copy purchase request":"Copia la richiesta d’acquisto","Copy inquiry":"Copia la richiesta","Message copied":"Messaggio copiato","Copy this message":"Copia questo messaggio","Copy listing link":"Copia il link del prodotto","Link copied":"Link copiato","Listing link":"Link del prodotto"," piece":" gioiello"," pieces":" gioielli","No in-stock pieces match your filters.":"Nessun gioiello disponibile corrisponde ai filtri.","No pieces currently listed in stock.":"Al momento non ci sono gioielli disponibili.","No pre-order pieces match your filters.":"Nessun gioiello in preordine corrisponde ai filtri.","No pieces currently listed for pre-order.":"Al momento non ci sono gioielli in preordine.","No featured pieces yet.":"Al momento non ci sono gioielli in evidenza.","View ":"Vedi "}};
+const productTranslations = {de:germanListings,fr:{"oval-cabochon-ruby-ring":["Bague à rubis cabochon ovale","Rubis naturel de 21,460 ct (poids confirmé par le vendeur) · Cabochon ovale · Traitement par remplissage au plomb · Marque Pt900 · Rapport Diamond Pro Service n° 02222902"],"platinum-gemstone-station-necklace":["Collier en platine à pierres espacées","Chaîne en platine de 45 cm avec péridot, topaze bleue, saphir, citrine, grenat, améthyste et rubis. Le rapport Diamond Pro Service n° 02201344 identifie le péridot naturel de taille ronde mixte et relève les marques Pt900 et Pt850. Les autres pierres sont identifiées par le vendeur."],"natural-diamond-hoop-earrings":["Créoles à diamants naturels","Créoles à charnière avec diamants naturels de taille brillant ronde · Marque K18WG (or blanc 18 carats). Le rapport n° 602806 relève les marques 0,25 et 0,25. Le clou en forme de cœur montré sur une photo est un bijou distinct."],"gold-twisted-chain-bracelet":["Bracelet en chaîne torsadée en or 18 carats","Bracelet de 18 cm à maillons torsadés en or 18 carats, avec fermoir à anneau ressort. La languette porte la marque K18."],"vintage-gold-earrings":["Boucles d’oreilles en or 18 carats style vintage","Clous en or 18 carats à motif ovale ajouré et barre centrale. Le petit clou transparent montré sur une photo est un bijou distinct."],"lab-grown-diamond-studs":["Clous d’oreilles à diamants de laboratoire","Diamants de laboratoire de taille brillant ronde · 1,010 ct et 1,015 ct (une pierre par clou) · Couleur D · Pureté VS · Marque Pt900 · Clous ronds uniquement"],"morganite-ring":["Bague halo à morganite","Or rose 18 carats · Morganite de 3,150 ct · Diamants naturels de 0,920 ct"],"ruby-bracelet":["Bracelet à rubis et diamants","Or blanc 18 carats · Rubis naturels de 3,00 ct · Diamants naturels de 3,00 ct · 18 cm · 8,20 g"],"sapphire-necklace":["Collier à saphir et diamants","Or blanc 18 carats · Saphir naturel de 5,600 ct · Diamants naturels de 0,500 ct · 45 cm, réglable · 7,70 g"],"diamond-design-ring":["Bague fantaisie à diamants","Or jaune 18 carats · Diamants naturels de 0,500 ct · Taille de bague réglable · 6,40 g"],"diamond-pendant":["Pendentif en or rose à diamants","Or rose 18 carats · Diamants naturels de 0,240 ct · Largeur 18 mm · 2,80 g"]},it:{"oval-cabochon-ruby-ring":["Anello con rubino cabochon ovale","Rubino naturale da 21,460 ct (peso confermato dal venditore) · Taglio cabochon ovale · Trattamento con riempimento al piombo · Marchio Pt900 · Rapporto Diamond Pro Service n. 02222902"],"platinum-gemstone-station-necklace":["Collana in platino con gemme distanziate","Catena in platino da 45 cm con peridoto, topazio azzurro, zaffiro, citrino, granato, ametista e rubino. Il rapporto Diamond Pro Service n. 02201344 identifica il peridoto naturale a taglio misto rotondo e riporta i marchi Pt900 e Pt850. Le altre gemme sono indicate dal venditore."],"natural-diamond-hoop-earrings":["Orecchini a cerchio con diamanti naturali","Cerchi con chiusura a cerniera e diamanti naturali a taglio brillante rotondo · Marchio K18WG (oro bianco 18 carati). Il rapporto n. 602806 riporta le marcature 0,25 e 0,25. L’orecchino a cuore in una foto è un gioiello separato."],"gold-twisted-chain-bracelet":["Bracciale a catena ritorta in oro 18 carati","Bracciale da 18 cm con maglie ritorte in oro 18 carati e chiusura a molla. La linguetta reca il marchio K18."],"vintage-gold-earrings":["Orecchini vintage in oro 18 carati","Orecchini a perno in oro 18 carati con motivo ovale aperto e traversa centrale. Il piccolo orecchino trasparente in una foto è un gioiello separato."],"lab-grown-diamond-studs":["Orecchini a perno con diamanti di laboratorio","Diamanti di laboratorio a taglio brillante rotondo · 1,010 ct e 1,015 ct (una pietra per orecchino) · Colore D · Purezza VS · Marchio Pt900 · Solo gli orecchini rotondi"],"morganite-ring":["Anello halo con morganite","Oro rosa 18 carati · Morganite da 3,150 ct · Diamanti naturali da 0,920 ct"],"ruby-bracelet":["Bracciale con rubini e diamanti","Oro bianco 18 carati · Rubini naturali da 3,00 ct · Diamanti naturali da 3,00 ct · 18 cm · 8,20 g"],"sapphire-necklace":["Collana con zaffiro e diamanti","Oro bianco 18 carati · Zaffiro naturale da 5,600 ct · Diamanti naturali da 0,500 ct · 45 cm, regolabile · 7,70 g"],"diamond-design-ring":["Anello di design con diamanti","Oro giallo 18 carati · Diamanti naturali da 0,500 ct · Misura regolabile · 6,40 g"],"diamond-pendant":["Ciondolo in oro rosa con diamanti","Oro rosa 18 carati · Diamanti naturali da 0,240 ct · Larghezza 18 mm · 2,80 g"]}};
+const t = text => dictionaries[language]?.[text] ?? text;
+const localized = (listing, key) => productTranslations[language]?.[listing.id]?.[key === "name" ? 0 : 1] ?? listing[key];
+document.documentElement.lang = {de:"de-CH",en:"en",fr:"fr-CH",it:"it-CH"}[language];
+document.title = {de:"Schmuckmarkt",en:"Jewelry Market",fr:"Boutique de bijoux",it:"Boutique dei gioielli"}[language] + " | GwelsNLuxus";
+const selector = document.getElementById("language-switch");
+selector.value = language;
+selector.setAttribute("aria-label",{de:"Sprache",en:"Language",fr:"Langue",it:"Lingua"}[language]);
+selector.addEventListener("change",() => {
+  const url = new URL(location.href);
+  url.searchParams.set("lang",selector.value);
+  location.href = url.href;
+});
 for (const element of document.querySelectorAll("header nav a:not(#language-switch), .hero h1, .hero p, main h2, main h3, #sort option, #availability-filters button, footer strong, footer p:not(:first-child), .close")) {
   element.textContent = t(element.textContent.trim());
 }
@@ -306,11 +308,13 @@ function photoGallery(listing) {
 }
 function listingRequestAction(listing) {
   const product = localized(listing,"name") + " (" + money.format(listing.price) + ")";
-  const message = german
-    ? (listing.inStock ? "Hallo, ich möchte dieses Schmuckstück kaufen: " + product + ". Kannst du mir die Verfügbarkeit und die Zahlungsdetails bestätigen?" : "Hallo, ich interessiere mich für dieses Schmuckstück: " + product + ". Ist eine Vorbestellung möglich?")
-    : listing.inStock
-    ? "Hi, I'd like to buy the " + localized(listing,"name") + " (" + money.format(listing.price) + "). Could you confirm availability and payment details?"
-    : "Hi, I'm interested in the " + localized(listing,"name") + " (" + money.format(listing.price) + "). Is it available for pre-order?";
+  const messages = {
+    de:["Hallo, ich möchte " + product + " kaufen. Kannst du mir die Verfügbarkeit und die Zahlungsdetails bestätigen?","Hallo, ich interessiere mich für " + product + ". Ist eine Vorbestellung möglich?"],
+    en:["Hi, I'd like to buy " + product + ". Could you confirm availability and payment details?","Hi, I'm interested in " + product + ". Is it available for pre-order?"],
+    fr:["Bonjour, j’aimerais acheter " + product + ". Pouvez-vous me confirmer la disponibilité et les modalités de paiement ?","Bonjour, le bijou " + product + " m’intéresse. Puis-je le précommander ?"],
+    it:["Buongiorno, vorrei acquistare " + product + ". Può confermarmi la disponibilità e le modalità di pagamento?","Buongiorno, mi interessa " + product + ". È possibile preordinarlo?"]
+  };
+  const message = messages[language][listing.inStock ? 0 : 1];
   if (whatsappNumber) {
     const link = create("a",listing.inStock ? t("Buy via WhatsApp") : t("Inquire on WhatsApp"),"action primary");
     link.href = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message);
@@ -343,7 +347,7 @@ function openListing(listing) {
     const url = new URL(location.href);
     url.searchParams.set("piece",listing.id);
     url.hash = "";
-    url.searchParams.set("lang",german ? "de" : "en");
+    url.searchParams.set("lang",language);
     url.searchParams.delete("updated");
     try {
       await navigator.clipboard.writeText(url.href);
