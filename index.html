@@ -113,6 +113,12 @@ dialog,.order-terms{background:#fffdf9}
 @media(max-width:650px){.hero{grid-template-columns:1fr;gap:.9rem}.hero-image{height:clamp(180px,56vw,280px)}}
 .section-emoji{display:inline-block;margin-inline-end:.42em;font-size:.67em;vertical-align:.12em}
 .hero-copy>.section-emoji{font-size:1.35rem;margin:0 0 .45rem}
+.season-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1.25rem;margin:0 0 2rem;padding:1rem 1.2rem;border:1px solid var(--gold);border-left:4px solid var(--magenta);border-radius:9px;background:#fffdf9}
+.season-banner strong{display:block;font:1.35rem Georgia,serif;font-weight:normal}
+.season-banner p{margin:.15rem 0 0;color:var(--muted);max-width:60ch}
+.season-banner .action{white-space:nowrap}
+#gift-filter-row{margin-bottom:1rem}
+.social-links{display:flex;flex-wrap:wrap;gap:.4rem 1rem}
 /* Phones: two products per row, short cards (full details stay in the product pop-up). */
 @media (max-width:600px){
   main{padding:1.5rem .75rem}
@@ -156,6 +162,7 @@ dialog,.order-terms{background:#fffdf9}
 <div id="shop-page">
 <section class="hero"><div class="hero-copy"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p><a class="action" id="browse-link" href="#catalog">Browse the collection</a></div><img class="hero-image" src="images/platinum-diamond-heart-necklace-detail.jpeg" alt="" fetchpriority="high"></section>
 <main id="shop-main">
+<aside id="season-banner" class="season-banner" aria-labelledby="season-title" hidden></aside>
 <section id="featured" class="collection-section" aria-labelledby="featured-title">
   <h2 id="featured-title">Featured Jewelry</h2>
   <div id="featured-grid" class="grid"></div>
@@ -168,6 +175,7 @@ dialog,.order-terms{background:#fffdf9}
   <button type="button" data-availability="on-hand" aria-pressed="false">On hand</button>
   <button type="button" data-availability="pre-order" aria-pressed="false">Pre-order</button>
 </div>
+<div id="gift-filter-row" class="categories"><button type="button" id="gift-filter" aria-pressed="false"></button></div>
 <div id="categories" class="categories" aria-label="Jewelry categories"></div>
 <p id="count" class="count" role="status"></p>
 <section id="in-stock" class="collection-section" aria-labelledby="stock-title">
@@ -210,6 +218,10 @@ dialog,.order-terms{background:#fffdf9}
 // Use the public business contacts customers should see.
 const whatsappNumber = "41768292353"; // International digits only, e.g. 41 followed by the Swiss number without its leading zero.
 const facebookPageUrl = "https://www.facebook.com/share/14uhtrZQ8QT/?mibextid=wwXIfr"; // Public Gwels N’ Luxus Facebook Page URL.
+const instagramUrl = ""; // Public Instagram profile, e.g. "https://www.instagram.com/your_name/". Leave empty to hide.
+const tiktokUrl = ""; // Public TikTok profile, e.g. "https://www.tiktok.com/@your_name". Leave empty to hide.
+// Gift filter and Christmas banner. The banner shows automatically from 1 to 24 December.
+const giftMaxPrice = 600;
 const listings = [
   {"id":"pink-sapphire-diamond-drop-earrings","type":"Earrings","name":"Pink Sapphire & Diamond Drop Earrings","price":550,"inStock":true,"featured":true,"spec":"18k gold floral drop earrings · 0.56 ct pink sapphires and 0.21 ct natural diamonds per earring · Pair totals: 1.12 ct pink sapphires and 0.42 ct natural diamonds · 3.1 g total weight","photos":["images/pink-sapphire-diamond-drop-earrings-cover.webp","images/pink-sapphire-diamond-drop-earrings-front.jpeg","images/pink-sapphire-diamond-drop-earrings-side.jpeg"]},
   {"id":"white-gold-bead-station-necklace","type":"Necklaces","name":"18k White Gold Bead Station Necklace","price":280,"inStock":true,"spec":"45 cm, adjustable · Fine 18k white gold chain with small beads spaced along its length · K18 stamp on the clasp tag","photos":["images/white-gold-bead-station-necklace-cover.webp","images/white-gold-bead-station-necklace-front.jpeg","images/white-gold-bead-station-necklace-beads.jpeg","images/white-gold-bead-station-necklace-side.jpeg","images/white-gold-bead-station-necklace-clasp.jpeg","images/white-gold-bead-station-necklace-stamp.jpeg"]},
@@ -337,6 +349,37 @@ const dictionaries = {de:translations,fr:{"Featured":"À découvrir","In Stock":
 const productTranslations = {de:germanListings,fr:{"pink-sapphire-diamond-drop-earrings":["Boucles pendantes à saphirs roses et diamants","Or 18 carats, motif floral · Par boucle : 0,56 ct de saphirs roses et 0,21 ct de diamants naturels · Par paire : 1,12 ct de saphirs roses et 0,42 ct de diamants naturels · Poids total 3,1 g"],"white-gold-bead-station-necklace":["Collier en or blanc 18 carats à petites billes","45 cm, réglable · Fine chaîne en or blanc 18 carats, ponctuée de petites billes · Marque K18 sur la languette du fermoir"],"platinum-diamond-heart-necklace":["Collier cœur en platine et diamants","45 cm, réglable · Platine · Diamants naturels sertis en cœur, 0,310 ct au total (poids confirmé par le vendeur). Le rapport Diamond Pro Service n° 02223650 identifie des diamants naturels de taille brillant ronde et relève les marques 0,31, Pt950 et Pt850. Le collier simple plus court sur la photo portée est un bijou distinct."],"oval-cabochon-ruby-ring":["Bague à rubis cabochon ovale","Rubis naturel de 21,460 ct (poids confirmé par le vendeur) · Cabochon ovale · Traitement par remplissage au plomb · Marque Pt900 · Rapport Diamond Pro Service n° 02222902"],"platinum-gemstone-station-necklace":["Collier en platine à pierres espacées","Chaîne en platine de 45 cm avec péridot, topaze bleue, saphir, citrine, grenat, améthyste et rubis. Le rapport Diamond Pro Service n° 02201344 identifie le péridot naturel de taille ronde mixte et relève les marques Pt900 et Pt850. Les autres pierres sont identifiées par le vendeur."],"natural-diamond-hoop-earrings":["Créoles à diamants naturels","Créoles à charnière avec diamants naturels de taille brillant ronde · Marque K18WG (or blanc 18 carats). Le rapport n° 602806 relève les marques 0,25 et 0,25. Le clou en forme de cœur montré sur une photo est un bijou distinct."],"gold-twisted-chain-bracelet":["Bracelet en chaîne torsadée en or 18 carats","Bracelet de 18 cm à maillons torsadés en or 18 carats, avec fermoir à anneau ressort. La languette porte la marque K18."],"vintage-gold-earrings":["Boucles d’oreilles en or 18 carats style vintage","Clous en or 18 carats à motif ovale ajouré et barre centrale. Le petit clou transparent montré sur une photo est un bijou distinct."],"lab-grown-diamond-studs":["Clous d’oreilles à diamants de laboratoire","Diamants de laboratoire de taille brillant ronde · 1,010 ct et 1,015 ct (une pierre par clou) · Couleur D · Pureté VS · Marque Pt900 · Clous ronds uniquement"],"morganite-ring":["Bague halo à morganite","Or rose 18 carats · Morganite de 3,150 ct · Diamants naturels de 0,920 ct"],"ruby-bracelet":["Bracelet à rubis et diamants","Or blanc 18 carats · Rubis naturels de 3,00 ct · Diamants naturels de 3,00 ct · 18 cm · 8,20 g"],"sapphire-necklace":["Collier à saphir et diamants","Or blanc 18 carats · Saphir naturel de 5,600 ct · Diamants naturels de 0,500 ct · 45 cm, réglable · 7,70 g"],"diamond-design-ring":["Bague fantaisie à diamants","Or jaune 18 carats · Diamants naturels de 0,500 ct · Taille de bague réglable · 6,40 g"],"diamond-pendant":["Pendentif en or rose à diamants","Or rose 18 carats · Diamants naturels de 0,240 ct · Largeur 18 mm · 2,80 g"]},it:{"pink-sapphire-diamond-drop-earrings":["Orecchini pendenti con zaffiri rosa e diamanti","Oro 18 carati con motivo floreale · Per orecchino: 0,56 ct di zaffiri rosa e 0,21 ct di diamanti naturali · Per paio: 1,12 ct di zaffiri rosa e 0,42 ct di diamanti naturali · Peso totale 3,1 g"],"white-gold-bead-station-necklace":["Collana in oro bianco 18 carati con piccole sfere","45 cm, regolabile · Catena sottile in oro bianco 18 carati con piccole sfere distanziate · Marchio K18 sulla targhetta del fermaglio"],"platinum-diamond-heart-necklace":["Collana in platino con cuore di diamanti","45 cm, regolabile · Platino · Diamanti naturali in una montatura a cuore, 0,310 ct complessivi (peso confermato dal venditore). Il rapporto Diamond Pro Service n. 02223650 identifica diamanti naturali a taglio brillante rotondo e riporta le marcature 0,31, Pt950 e Pt850. La collana semplice più corta nella foto è un gioiello separato."],"oval-cabochon-ruby-ring":["Anello con rubino cabochon ovale","Rubino naturale da 21,460 ct (peso confermato dal venditore) · Taglio cabochon ovale · Trattamento con riempimento al piombo · Marchio Pt900 · Rapporto Diamond Pro Service n. 02222902"],"platinum-gemstone-station-necklace":["Collana in platino con gemme distanziate","Catena in platino da 45 cm con peridoto, topazio azzurro, zaffiro, citrino, granato, ametista e rubino. Il rapporto Diamond Pro Service n. 02201344 identifica il peridoto naturale a taglio misto rotondo e riporta i marchi Pt900 e Pt850. Le altre gemme sono indicate dal venditore."],"natural-diamond-hoop-earrings":["Orecchini a cerchio con diamanti naturali","Cerchi con chiusura a cerniera e diamanti naturali a taglio brillante rotondo · Marchio K18WG (oro bianco 18 carati). Il rapporto n. 602806 riporta le marcature 0,25 e 0,25. L’orecchino a cuore in una foto è un gioiello separato."],"gold-twisted-chain-bracelet":["Bracciale a catena ritorta in oro 18 carati","Bracciale da 18 cm con maglie ritorte in oro 18 carati e chiusura a molla. La linguetta reca il marchio K18."],"vintage-gold-earrings":["Orecchini vintage in oro 18 carati","Orecchini a perno in oro 18 carati con motivo ovale aperto e traversa centrale. Il piccolo orecchino trasparente in una foto è un gioiello separato."],"lab-grown-diamond-studs":["Orecchini a perno con diamanti di laboratorio","Diamanti di laboratorio a taglio brillante rotondo · 1,010 ct e 1,015 ct (una pietra per orecchino) · Colore D · Purezza VS · Marchio Pt900 · Solo gli orecchini rotondi"],"morganite-ring":["Anello halo con morganite","Oro rosa 18 carati · Morganite da 3,150 ct · Diamanti naturali da 0,920 ct"],"ruby-bracelet":["Bracciale con rubini e diamanti","Oro bianco 18 carati · Rubini naturali da 3,00 ct · Diamanti naturali da 3,00 ct · 18 cm · 8,20 g"],"sapphire-necklace":["Collana con zaffiro e diamanti","Oro bianco 18 carati · Zaffiro naturale da 5,600 ct · Diamanti naturali da 0,500 ct · 45 cm, regolabile · 7,70 g"],"diamond-design-ring":["Anello di design con diamanti","Oro giallo 18 carati · Diamanti naturali da 0,500 ct · Misura regolabile · 6,40 g"],"diamond-pendant":["Ciondolo in oro rosa con diamanti","Oro rosa 18 carati · Diamanti naturali da 0,240 ct · Larghezza 18 mm · 2,80 g"]}};
 const t = text => dictionaries[language]?.[text] ?? text;
 const localized = (listing, key) => productTranslations[language]?.[listing.id]?.[key === "name" ? 0 : 1] ?? listing[key];
+const socialProfiles = [[t("Facebook Page"),facebookPageUrl],["Instagram",instagramUrl],["TikTok",tiktokUrl]].filter(([,url]) => url);
+function socialLink([label,url],className) {
+  const link = document.createElement("a");
+  link.textContent = label;
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  if (className) link.className = className;
+  return link;
+}
+// Where the visitor came from: a ?from=instagram tag on the link, or the site that sent them.
+// Kept only in this browser tab and added to the WhatsApp message, so you can see which platform sells.
+const sourceNames = {instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",whatsapp:"WhatsApp",pinterest:"Pinterest",marketplace:"Facebook Marketplace",tutti:"tutti.ch",google:"Google",qr:"QR"};
+const visitorSource = (() => {
+  const tagged = (params.get("from") || params.get("utm_source") || "").toLowerCase();
+  let source = sourceNames[tagged] ? tagged : "";
+  if (!source && document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname;
+      const from = domain => host === domain || host.endsWith("." + domain);
+      source = from("instagram.com") ? "instagram" : from("facebook.com") || from("fb.com") ? "facebook" : from("tiktok.com") ? "tiktok" :
+        from("pinterest.com") || from("pinterest.ch") ? "pinterest" : from("tutti.ch") ? "tutti" : /(^|\.)google\./.test(host) ? "google" : "";
+    } catch {}
+  }
+  try {
+    if (source) sessionStorage.setItem("gnl-source",source);
+    else source = sessionStorage.getItem("gnl-source") || "";
+  } catch {}
+  return sourceNames[source] ? source : "";
+})();
+const sourceNote = visitorSource ? {de:" (über ",en:" (via ",fr:" (via ",it:" (tramite "}[language] + sourceNames[visitorSource] + ")" : "";
 document.documentElement.lang = {de:"de-CH",en:"en",fr:"fr-CH",it:"it-CH"}[language];
 document.title = {de:"Schmuckmarkt",en:"Jewelry Market",fr:"Boutique de bijoux",it:"Boutique dei gioielli"}[language] + " | Gwels N’ Luxus";
 const story = {
@@ -389,6 +432,7 @@ const availability = t("Pre-order, subject to availability");
 const detail = $("detail");
 let category = "All jewelry";
 let availabilityFilter = "all";
+let giftFilter = params.get("gift") === "1";
 let opener;
 function create(tag, text, className) {
   const element = document.createElement(tag);
@@ -555,13 +599,7 @@ if (whatsappNumber) {
   link.href = "https://wa.me/" + whatsappNumber;
   contactLinks.append(link);
 }
-if (facebookPageUrl) {
-  const link = create("a",t("Facebook Page"),"action");
-  link.href = facebookPageUrl;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  contactLinks.append(link);
-}
+for (const profile of socialProfiles) contactLinks.append(socialLink(profile,"action"));
 $("returns-body").append(contactLinks);
 if (page === "returns") document.title = returnsPolicy.title + " | Gwels N’ Luxus";
 function policySummary() {
@@ -659,7 +697,7 @@ function listingRequestAction(listing) {
     fr:["Bonjour, j’aimerais acheter " + product + ". Pouvez-vous me confirmer la disponibilité et les modalités de paiement ?","Bonjour, le bijou " + product + " m’intéresse. Puis-je le précommander ?"],
     it:["Buongiorno, vorrei acquistare " + product + ". Può confermarmi la disponibilità e le modalità di pagamento?","Buongiorno, mi interessa " + product + ". È possibile preordinarlo?"]
   };
-  const message = messages[language][listing.inStock ? 0 : 1];
+  const message = messages[language][listing.inStock ? 0 : 1] + sourceNote;
   if (whatsappNumber) {
     const link = create("a",listing.inStock ? t("Buy via WhatsApp") : t("Inquire on WhatsApp"),"action primary");
     link.href = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message);
@@ -687,13 +725,21 @@ function openListing(listing) {
   const title = create("h2",localized(listing,"name"));
   title.id = "detail-title";
   const actions = create("div","","actions");
-  const share = create("button",t("Copy listing link"));
+  // Shared links use the piece's preview page (p/<lang>/<id>/), so Facebook, Instagram and WhatsApp show its photo and price.
+  const shareUrl = "https://gwelsnluxus.netlify.app/p/" + language + "/" + listing.id + "/";
+  const canShare = typeof navigator.share === "function";
+  const share = create("button",canShare ? {de:"Teilen",en:"Share",fr:"Partager",it:"Condividi"}[language] : t("Copy listing link"));
+  share.type = "button";
   share.addEventListener("click",async () => {
-    const url = new URL(location.href);
-    url.searchParams.set("piece",listing.id);
-    url.hash = "";
-    url.searchParams.set("lang",language);
-    url.searchParams.delete("updated");
+    const url = {href:shareUrl};
+    if (canShare) {
+      try {
+        await navigator.share({title:localized(listing,"name") + " – " + money.format(listing.price),url:shareUrl});
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url.href);
       share.textContent = t("Link copied");
@@ -713,10 +759,11 @@ function openListing(listing) {
 function render() {
   const query = $("search").value.trim().toLowerCase();
   const sort = $("sort").value;
-  const filtering = query !== "" || category !== "All jewelry";
+  const filtering = query !== "" || category !== "All jewelry" || giftFilter;
   $("in-stock").hidden = availabilityFilter === "pre-order";
-  $("pre-order").hidden = availabilityFilter === "on-hand";
+  $("pre-order").hidden = availabilityFilter === "on-hand" || giftFilter;
   const matches = listings.filter(item => (category === "All jewelry" || item.type === category) &&
+    (!giftFilter || (item.inStock === true && item.price <= giftMaxPrice)) &&
     query.split(/\s+/).every(word => (localized(item,"name") + " " + localized(item,"spec") + " " + t(item.type) + " " + item.type).toLowerCase().includes(word)));
   if (sort) matches.sort((a,b) => sort === "low" ? a.price-b.price : b.price-a.price);
   const visibleItems = availabilityFilter === "all" ? matches :
@@ -771,15 +818,48 @@ for (const [section,value] of [["in-stock","on-hand"],["pre-order","pre-order"]]
     if ($(section).hidden) setAvailability(value);
   });
 }
+const giftButton = $("gift-filter");
+const giftIcon = create("span","🎁 ");
+giftIcon.setAttribute("aria-hidden","true");
+giftButton.append(giftIcon,{de:"Geschenke bis ",en:"Gifts up to ",fr:"Cadeaux jusqu’à ",it:"Regali fino a "}[language] + money.format(giftMaxPrice));
+function setGift(value) {
+  giftFilter = value;
+  giftButton.setAttribute("aria-pressed",String(value));
+  render();
+}
+giftButton.setAttribute("aria-pressed",String(giftFilter));
+giftButton.addEventListener("click",() => setGift(!giftFilter));
+const today = new Date();
+if (page === "shop" && today.getMonth() === 11 && today.getDate() <= 24) {
+  // Christmas banner: edit the dates in the text below if your shipping deadline changes.
+  const christmas = {
+    de:["Weihnachtsgeschenke","Schmuck ab Lager bis " + money.format(giftMaxPrice) + ". Bestellungen mit Versand bis 19. Dezember, persönliche Übergabe in Baden bis 23. Dezember.","Geschenke ansehen"],
+    en:["Christmas gifts","In-stock jewelry up to " + money.format(giftMaxPrice) + ". Order by 19 December for shipping, or meet up in Baden until 23 December.","See gift ideas"],
+    fr:["Cadeaux de Noël","Bijoux en stock jusqu’à " + money.format(giftMaxPrice) + ". Commandez avant le 19 décembre pour un envoi, ou remise en main propre à Baden jusqu’au 23 décembre.","Voir les idées cadeaux"],
+    it:["Regali di Natale","Gioielli disponibili fino a " + money.format(giftMaxPrice) + ". Ordinate entro il 19 dicembre per la spedizione, o consegna a mano a Baden fino al 23 dicembre.","Vedi le idee regalo"]
+  }[language];
+  const banner = $("season-banner");
+  const text = create("div","");
+  const heading = create("strong","");
+  heading.id = "season-title";
+  const tree = create("span","🎄 ");
+  tree.setAttribute("aria-hidden","true");
+  heading.append(tree,christmas[0]);
+  text.append(heading,create("p",christmas[1]));
+  const cta = create("a",christmas[2],"action primary");
+  cta.href = "#catalog";
+  cta.addEventListener("click",() => setGift(true));
+  banner.append(text,cta);
+  banner.hidden = false;
+}
 $("search").addEventListener("input",render);
 $("sort").addEventListener("change",render);
 detail.addEventListener("close",() => opener?.focus());
-if (facebookPageUrl) {
-  const link = create("a",t("Facebook Page"));
-  link.href = facebookPageUrl;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  document.querySelector("header nav").append(link);
+for (const profile of socialProfiles) document.querySelector("header nav").append(socialLink(profile));
+if (socialProfiles.length) {
+  const follow = create("p","","social-links");
+  follow.append(create("strong",{de:"Folge uns",en:"Follow us",fr:"Suivez-nous",it:"Seguiteci"}[language]),...socialProfiles.map(profile => socialLink(profile)));
+  $("payment-methods").before(follow);
 }
 const siteMenu = $("site-menu");
 const menuToggle = siteMenu.querySelector("summary");
@@ -846,7 +926,7 @@ const store = {
   "description":metaDescriptions[language],
   "areaServed":"CH",
   "address":{"@type":"PostalAddress","addressLocality":"Baden","addressCountry":"CH"},
-  ...(facebookPageUrl ? {"sameAs":[facebookPageUrl]} : {})
+  ...(socialProfiles.length ? {"sameAs":socialProfiles.map(([,url]) => url)} : {})
 };
 addJsonLd({"@context":"https://schema.org",...store});
 function productData(listing) {
