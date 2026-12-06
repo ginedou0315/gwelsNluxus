@@ -94,13 +94,17 @@ dialog,.order-terms{background:#fffdf9}
 #info-main p,#info-main li{max-width:64ch}
 #info-main #ordering-steps{padding-inline-start:1.3rem}
 #ordering-steps li+li{margin-top:.65rem}
+#returns-body ul{padding-inline-start:1.3rem}
+#returns-body li+li{margin-top:.35rem}
+.policy-summary{margin:0 0 1rem}
+.policy-summary a{color:var(--purple);text-underline-offset:.2em}
 @media(max-width:650px){.hero{grid-template-columns:1fr;gap:.9rem}.hero-image{height:clamp(180px,56vw,280px)}}
 .section-emoji{display:inline-block;margin-inline-end:.42em;font-size:.67em;vertical-align:.12em}
 .hero-copy>.section-emoji{font-size:1.35rem;margin:0 0 .45rem}
 </style>
 </head>
 <body>
-<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a id="shop-link" href="./">Shop</a><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="story-link" href="?page=about">Meine Geschichte</a><a id="order-link" href="?page=ordering">Bestellung und Zahlung</a></nav></details><a id="brand-link" class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a id="shop-link" href="./">Shop</a><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="story-link" href="?page=about">Meine Geschichte</a><a id="order-link" href="?page=ordering">Bestellung und Zahlung</a><a id="returns-link" href="?page=returns">Umtausch</a></nav></details><a id="brand-link" class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
   <circle cx="50" cy="50" r="49" fill="#080609"/>
   <circle cx="50" cy="47" r="35" fill="none" stroke="#E3E974" stroke-width="1.6"/>
   <path d="M26 34 35 23 50 20 65 23 74 34 50 55Z" fill="#C400A8" stroke="#080609" stroke-width="1.6" stroke-linejoin="round"/>
@@ -152,6 +156,10 @@ dialog,.order-terms{background:#fffdf9}
   <p id="ordering-methods"></p>
   <h2 id="ordering-delivery"></h2>
   <p id="ordering-shipping"></p>
+</section>
+<section id="returns-page" aria-labelledby="returns-title" hidden>
+  <h1 id="returns-title"></h1>
+  <div id="returns-body"></div>
 </section>
 </main>
 <footer id="delivery"><p><strong>Meet-up and shipping</strong></p><p>Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.</p><p id="payment-methods"></p><p>GwelsNLuxus · Switzerland</p></footer>
@@ -403,7 +411,7 @@ const pageLabels = {
   it:{shop:"Scopri i gioielli",ordering:"Ordini e pagamenti"}
 }[language];
 const requestedPage = params.get("page");
-const page = ["about","ordering"].includes(requestedPage) ? requestedPage : location.hash === "#my-story" ? "about" : "shop";
+const page = ["about","ordering","returns"].includes(requestedPage) ? requestedPage : location.hash === "#my-story" ? "about" : "shop";
 function pageHref(destination,hash = "") {
   const query = new URLSearchParams();
   if (language !== "de") query.set("lang",language);
@@ -437,6 +445,96 @@ $("ordering-delivery").textContent = t("Meet-up and shipping");
 $("ordering-shipping").textContent = t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.");
 if (page === "about") document.title = story[0] + " | Gwels N’ Luxus";
 if (page === "ordering") document.title = pageLabels.ordering + " | Gwels N’ Luxus";
+// Exchange policy. Edit the wording here; each language has the same sections.
+// A warranty section will be added after the wording has been checked by a Swiss legal expert.
+const returnsPolicy = {
+  "de": {
+    "title": "Umtausch",
+    "summary": "5 Tage Umtausch",
+    "sections": [
+      ["Umtausch oder Gutschrift (5 Tage)","Du hast es dir anders überlegt? Melde dich innerhalb von 5 Tagen nach Erhalt eines Schmuckstücks ab Lager. Sende es ungetragen, unbeschädigt und in der Originalverpackung mit allen Unterlagen (z. B. gemmologischen Berichten) zurück. Du kannst es gegen ein anderes Schmuckstück umtauschen oder erhältst eine Gutschrift, die 6 Monate gültig ist. Eine Rückerstattung in bar ist bei Nichtgefallen nicht möglich. Die Kosten für die Rücksendung übernimmst du; bitte sende das Schmuckstück per A-Post Einschreiben."],
+      ["Vom Umtausch ausgeschlossen",["Ohrringe (aus hygienischen Gründen)","Auf deinen Wunsch angepasste oder gravierte Schmuckstücke","Vorbestellungen","Schmuckstücke, die du bei einer persönlichen Übergabe geprüft und gekauft hast"]],
+      ["Vorbestellungen","Sobald wir die Verfügbarkeit bestätigt haben, ist eine Anzahlung von 50 % fällig. Kann der Lieferant nicht liefern, erhältst du den vollen Betrag zurück. Stornierst du nach bestätigter Verfügbarkeit, wird die Anzahlung nicht zurückerstattet."],
+      ["Versand","Wir versenden innerhalb der Schweiz per A-Post Einschreiben mit Sendungsverfolgung. Sendungen sind nicht zusätzlich versichert, und die Haftung der Post für Einschreiben ist begrenzt. Für wertvollere Schmuckstücke empfehlen wir eine persönliche Übergabe in Baden. Kommt eine Sendung beschädigt an, fotografiere sie bitte vor dem Öffnen und melde dich innerhalb von 48 Stunden."],
+      ["Kontakt","Schreib uns über WhatsApp oder unsere Facebook-Seite."]
+    ]
+  },
+  "en": {
+    "title": "Exchange policy",
+    "summary": "5-day exchange",
+    "sections": [
+      ["Exchange or store credit (5 days)","Changed your mind about an in-stock piece? Contact us within 5 days of receiving it. Return it unworn, undamaged and in its original packaging with all documents (such as gem reports), and you can exchange it for another piece or receive store credit valid for 6 months. We do not offer cash refunds for a change of mind. Return postage is paid by the customer; please send the piece by A-Post registered mail (Einschreiben)."],
+      ["Not eligible for exchange",["Earrings (for hygiene reasons)","Pieces resized or engraved to your order","Pre-orders","Pieces bought in person at a meet-up after inspection"]],
+      ["Pre-orders","Once we confirm availability, a 50% deposit is due. If the supplier cannot deliver, you receive a full refund. If you cancel after availability has been confirmed, the deposit is non-refundable."],
+      ["Shipping","We ship within Switzerland by A-Post registered mail (Einschreiben), with tracking. Parcels are not additionally insured, and Swiss Post’s liability for registered mail is limited. For higher-value pieces, we recommend a personal meet-up in Baden. If a parcel arrives damaged, please photograph it before opening and contact us within 48 hours."],
+      ["Contact","Contact us on WhatsApp or through our Facebook page."]
+    ]
+  },
+  "fr": {
+    "title": "Échanges",
+    "summary": "Échange sous 5 jours",
+    "sections": [
+      ["Échange ou avoir (5 jours)","Vous avez changé d’avis sur un bijou en stock ? Contactez-nous dans les 5 jours suivant sa réception. Renvoyez-le non porté, intact et dans son emballage d’origine avec tous les documents (par exemple les rapports gemmologiques) : vous pourrez l’échanger contre un autre bijou ou recevoir un avoir valable 6 mois. Nous ne remboursons pas en espèces en cas de changement d’avis. Les frais de retour sont à votre charge ; veuillez renvoyer le bijou en courrier A recommandé."],
+      ["Exclus de l’échange",["Boucles d’oreilles (pour des raisons d’hygiène)","Bijoux ajustés ou gravés à votre demande","Précommandes","Bijoux achetés lors d’une remise en main propre après examen"]],
+      ["Précommandes","Une fois la disponibilité confirmée, un acompte de 50 % est dû. Si le fournisseur ne peut pas livrer, vous êtes intégralement remboursé. Si vous annulez après la confirmation de la disponibilité, l’acompte n’est pas remboursé."],
+      ["Envoi","Nous expédions en Suisse en courrier A recommandé, avec suivi. Les envois ne sont pas assurés en supplément et la responsabilité de La Poste pour les recommandés est limitée. Pour les bijoux de plus grande valeur, nous recommandons une remise en main propre à Baden. Si un colis arrive endommagé, veuillez le photographier avant de l’ouvrir et nous contacter dans les 48 heures."],
+      ["Contact","Contactez-nous via WhatsApp ou notre page Facebook."]
+    ]
+  },
+  "it": {
+    "title": "Cambi",
+    "summary": "Cambio entro 5 giorni",
+    "sections": [
+      ["Cambio o buono (5 giorni)","Avete cambiato idea su un gioiello disponibile? Contattateci entro 5 giorni dal ricevimento. Rispeditelo non indossato, integro e nella confezione originale con tutti i documenti (ad esempio i rapporti gemmologici): potrete cambiarlo con un altro gioiello o ricevere un buono valido 6 mesi. Non effettuiamo rimborsi in denaro per un ripensamento. Le spese di restituzione sono a vostro carico; vi preghiamo di rispedire il gioiello per Posta A raccomandata."],
+      ["Esclusi dal cambio",["Orecchini (per motivi igienici)","Gioielli adattati o incisi su vostra richiesta","Preordini","Gioielli acquistati di persona alla consegna dopo averli esaminati"]],
+      ["Preordini","Una volta confermata la disponibilità, è dovuto un acconto del 50%. Se il fornitore non può consegnare, vi rimborsiamo l’intero importo. Se annullate dopo la conferma della disponibilità, l’acconto non viene rimborsato."],
+      ["Spedizione","Spediamo in Svizzera per Posta A raccomandata, con tracciamento. Gli invii non sono assicurati in aggiunta e la responsabilità della Posta per le raccomandate è limitata. Per i gioielli di maggior valore consigliamo la consegna a mano a Baden. Se un pacco arriva danneggiato, fotografatelo prima di aprirlo e contattateci entro 48 ore."],
+      ["Contatto","Contattateci tramite WhatsApp o la nostra pagina Facebook."]
+    ]
+  }
+}[language];
+$("returns-link").href = pageHref("returns");
+$("returns-link").textContent = returnsPolicy.title;
+$("returns-page").hidden = page !== "returns";
+$("returns-title").textContent = returnsPolicy.title;
+for (const [heading,content] of returnsPolicy.sections) {
+  $("returns-body").append(create("h2",heading));
+  if (Array.isArray(content)) {
+    const list = create("ul","");
+    for (const item of content) list.append(create("li",item));
+    $("returns-body").append(list);
+  } else {
+    $("returns-body").append(create("p",content));
+  }
+}
+const contactLinks = create("p","","actions");
+if (whatsappNumber) {
+  const link = create("a","WhatsApp","action primary");
+  link.href = "https://wa.me/" + whatsappNumber;
+  contactLinks.append(link);
+}
+if (facebookPageUrl) {
+  const link = create("a",t("Facebook Page"),"action");
+  link.href = facebookPageUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  contactLinks.append(link);
+}
+$("returns-body").append(contactLinks);
+if (page === "returns") document.title = returnsPolicy.title + " | Gwels N’ Luxus";
+function policySummary() {
+  const line = create("p","","policy-summary");
+  const link = create("a",returnsPolicy.summary);
+  link.href = pageHref("returns");
+  line.append(link);
+  return line;
+}
+const footerPolicy = create("p","");
+const footerPolicyLink = create("a",returnsPolicy.title);
+footerPolicyLink.href = pageHref("returns");
+footerPolicy.append(footerPolicyLink);
+$("payment-methods").after(footerPolicy);
+
 const decorativeAccents = [
   [document.querySelector(".hero-copy"),"✨"],
   [$("featured-title"),"💎"],
@@ -567,7 +665,7 @@ function openListing(listing) {
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",localized(listing,"spec")),create("p",listing.inStock ? t("In stock") : availability,"muted"),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),...(!listing.inStock ? [preorderTerms()] : []),create("p",orderTerms.methods,"muted"),actions);
+  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",localized(listing,"spec")),create("p",listing.inStock ? t("In stock") : availability,"muted"),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),...(!listing.inStock ? [preorderTerms()] : []),create("p",orderTerms.methods,"muted"),policySummary(),actions);
   if (!detail.open) detail.showModal();
 }
 function render() {
