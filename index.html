@@ -71,10 +71,29 @@ header .brand{grid-column:2;grid-row:1;justify-self:center}
 #my-story{max-width:44rem;margin:2.5rem auto 0;padding:clamp(1rem,4vw,2rem);border-top:2px solid var(--magenta);background:#fff;border-radius:8px;scroll-margin-top:1rem}
 #my-story h2{margin:0 0 .75rem}
 #my-story p:last-child{margin-bottom:0}
+
+[hidden]{display:none!important}
+body{background:#faf8f6;color:#291e27}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:stretch;gap:clamp(1.5rem,5vw,5rem);padding:clamp(1.5rem,5vw,4rem) max(5vw,1rem);background:#191019}
+.hero-copy{align-self:center;padding-block:1rem}
+.hero h1{font-size:clamp(2.25rem,5vw,4.25rem);line-height:1.06}
+.hero p{color:#f1dfef;max-width:30ch}
+.hero-image{display:block;width:100%;height:clamp(240px,31vw,400px);object-fit:cover;object-position:center 54%;border-radius:5px}
+.hero .action{margin-top:1.15rem;background:var(--lime);color:#191019;border-color:var(--lime)}
+.card{border-radius:9px}
+.terms-link{display:inline-block;margin:0 0 1rem;color:#732567;text-underline-offset:.2em}
+#info-main{max-width:850px;padding-block:clamp(2rem,6vw,5rem)}
+#info-main h1{font-size:clamp(2.05rem,5vw,3.4rem);line-height:1.12;margin:.8rem 0 1.25rem}
+#info-main h2{font-size:1.45rem;margin:1.7rem 0 .4rem}
+#info-main #my-story{max-width:none;margin:0;padding:0;border:0;background:none}
+#info-main p,#info-main li{max-width:64ch}
+#info-main #ordering-steps{padding-inline-start:1.3rem}
+#ordering-steps li+li{margin-top:.65rem}
+@media(max-width:650px){.hero{grid-template-columns:1fr;gap:.9rem}.hero-image{height:clamp(180px,56vw,280px)}}
 </style>
 </head>
 <body>
-<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="story-link" href="#my-story">Meine Geschichte</a></nav></details><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a id="shop-link" href="./">Shop</a><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="story-link" href="?page=about">Meine Geschichte</a><a id="order-link" href="?page=ordering">Bestellung und Zahlung</a></nav></details><a id="brand-link" class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
   <circle cx="50" cy="50" r="49" fill="#080609"/>
   <circle cx="50" cy="47" r="35" fill="none" stroke="#E3E974" stroke-width="1.6"/>
   <path d="M26 34 35 23 50 20 65 23 74 34 50 55Z" fill="#C400A8" stroke="#080609" stroke-width="1.6" stroke-linejoin="round"/>
@@ -82,8 +101,9 @@ header .brand{grid-column:2;grid-row:1;justify-self:center}
   <text x="50" y="70" fill="#E3E974" font-family="Georgia, serif" font-size="18" text-anchor="middle">GNL</text>
   <text x="50" y="91" fill="#E3E974" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.6" text-anchor="middle">GWELS N LUXUS</text>
 </svg><span>Gwels N’ Luxus</span></a><select id="language-switch" aria-label="Sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="it" lang="it">Italiano</option></select></header>
-<section class="hero"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p></section>
-<main>
+<div id="shop-page">
+<section class="hero"><div class="hero-copy"><h1>The Jewelry Market</h1><p>Timeless Elegance. Lasting Value.</p><a class="action" id="browse-link" href="#catalog">Browse the collection</a></div><img class="hero-image" src="images/platinum-diamond-heart-necklace-detail.jpeg" alt="" fetchpriority="high"></section>
+<main id="shop-main">
 <section id="featured" class="collection-section" aria-labelledby="featured-title">
   <h2 id="featured-title">Featured Jewelry</h2>
   <div id="featured-grid" class="grid"></div>
@@ -104,14 +124,27 @@ header .brand{grid-column:2;grid-row:1;justify-self:center}
 </section>
 <section id="pre-order" class="collection-section" aria-labelledby="preorder-title">
   <h3 id="preorder-title" class="section-title">Pre-order</h3>
-  <div id="preorder-terms"></div>
+  <a id="preorder-terms" class="terms-link" href="?page=ordering">How pre-orders work</a>
   <div id="preorder-grid" class="grid"></div>
 </section>
 </section>
+</main>
+</div>
+<main id="info-main" hidden>
+<a id="back-shop" href="./">Shop</a>
 <section id="my-story" aria-labelledby="story-title">
-  <h2 id="story-title">Meine Geschichte</h2>
+  <h1 id="story-title">Meine Geschichte</h1>
   <p id="story-start">Ich bin einfach eine Frau, die Schmuck liebt. Was als Hobby begann, wurde mit der Zeit zu einem kleinen Nebenverdienst. Manchmal kam das Leben dazwischen und ich legte eine Pause ein. Die Freude am Schmuck blieb.</p>
   <p id="story-purpose">Mit Gwels N’ Luxus möchte ich schönen Schmuck anbieten, der sich luxuriös anfühlt und bezahlbar bleibt. Ich hoffe, du findest hier ein Stück, das sich ganz nach dir anfühlt.</p>
+</section>
+<section id="ordering-page" aria-labelledby="ordering-title" hidden>
+  <h1 id="ordering-title"></h1>
+  <h2 id="ordering-preorder"></h2>
+  <ol id="ordering-steps"></ol>
+  <h2 id="ordering-payment"></h2>
+  <p id="ordering-methods"></p>
+  <h2 id="ordering-delivery"></h2>
+  <p id="ordering-shipping"></p>
 </section>
 </main>
 <footer id="delivery"><p><strong>Meet-up and shipping</strong></p><p>Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.</p><p>Listed prices include 8.1% Swiss VAT.</p><p id="payment-methods"></p><p>GwelsNLuxus · Switzerland</p></footer>
@@ -357,7 +390,47 @@ function preorderTerms() {
   panel.append(create("strong",orderTerms.title),steps);
   return panel;
 }
-$("preorder-terms").append(preorderTerms());
+const pageLabels = {
+  de:{shop:"Schmuck entdecken",ordering:"Bestellung und Zahlung"},
+  en:{shop:"Shop jewelry",ordering:"Ordering and payment"},
+  fr:{shop:"Découvrir les bijoux",ordering:"Commande et paiement"},
+  it:{shop:"Scopri i gioielli",ordering:"Ordini e pagamenti"}
+}[language];
+const requestedPage = params.get("page");
+const page = ["about","ordering"].includes(requestedPage) ? requestedPage : location.hash === "#my-story" ? "about" : "shop";
+function pageHref(destination,hash = "") {
+  const query = new URLSearchParams();
+  if (language !== "de") query.set("lang",language);
+  if (destination !== "shop") query.set("page",destination);
+  return "./" + (query.size ? "?" + query : "") + hash;
+}
+$("brand-link").href = pageHref("shop");
+for (const id of ["shop-link","back-shop"]) {
+  $(id).href = pageHref("shop");
+  $(id).textContent = pageLabels.shop;
+}
+$("story-link").href = pageHref("about");
+$("order-link").href = $("preorder-terms").href = pageHref("ordering");
+$("order-link").textContent = pageLabels.ordering;
+$("preorder-terms").textContent = orderTerms.title;
+$("browse-link").textContent = t("Browse the collection");
+for (const hash of ["#featured","#in-stock","#pre-order"]) {
+  const link = document.querySelector('header a[href="' + hash + '"]');
+  if (page !== "shop") link.href = pageHref("shop",hash);
+}
+$("shop-page").hidden = page !== "shop";
+$("info-main").hidden = page === "shop";
+$("my-story").hidden = page !== "about";
+$("ordering-page").hidden = page !== "ordering";
+$("ordering-title").textContent = pageLabels.ordering;
+$("ordering-preorder").textContent = orderTerms.title;
+$("ordering-steps").append(...orderTerms.steps.map(step => create("li",step)));
+$("ordering-payment").textContent = orderTerms.payment;
+$("ordering-methods").textContent = orderTerms.methods;
+$("ordering-delivery").textContent = t("Meet-up and shipping");
+$("ordering-shipping").textContent = t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.");
+if (page === "about") document.title = story[0] + " | Gwels N’ Luxus";
+if (page === "ordering") document.title = pageLabels.ordering + " | Gwels N’ Luxus";
 $("payment-methods").append(create("strong",orderTerms.payment),document.createTextNode(" · " + orderTerms.methods));
 function showPhoto(container, listing, index = 0) {
   const source = listing.photos?.[index] ?? listing.image;
@@ -536,7 +609,7 @@ function setAvailability(value) {
 }
 // A menu link also reveals its section after the other availability filter was selected.
 for (const [section,value] of [["in-stock","on-hand"],["pre-order","pre-order"]]) {
-  document.querySelector('header a[href="#' + section + '"]').addEventListener("click",() => {
+  document.querySelector('header a[href="#' + section + '"]')?.addEventListener("click",() => {
     if ($(section).hidden) setAvailability(value);
   });
 }
@@ -569,7 +642,7 @@ document.addEventListener("click",event => {
 renderSection("featured-grid",listings.filter(item => item.featured === true),t("No featured pieces yet."));
 render();
 const selected = listings.find(item => item.id === new URLSearchParams(location.search).get("piece"));
-if (selected) openListing(selected);
+if (page === "shop" && selected) openListing(selected);
 </script>
 </body>
 </html>
