@@ -3,11 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jewelry Market | GwelsNLuxus</title>
+<title>Schmuckmarkt | Gwels N’ Luxus</title>
+<meta name="description" content="Feiner Schmuck aus Gold und Platin mit Diamanten und Edelsteinen. Persönliche Übergabe in Baden oder Versand per Einschreiben in der ganzen Schweiz.">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gwels N’ Luxus">
-<meta property="og:title" content="Gwels N’ Luxus | Fine Jewelry">
-<meta property="og:description" content="Discover gold, platinum, diamonds and gemstones. Personal pickup in Baden or registered shipping within Switzerland.">
+<meta property="og:url" content="https://gwelsnluxus.netlify.app/">
+<meta property="og:locale" content="de_CH">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_CH">
+<meta property="og:locale:alternate" content="it_CH">
+<meta property="og:title" content="Gwels N’ Luxus | Feiner Schmuck">
+<meta property="og:description" content="Gold, Platin, Diamanten und Edelsteine. Persönliche Übergabe in Baden oder Versand per Einschreiben in der ganzen Schweiz.">
 <meta property="og:image" content="https://gwelsnluxus.netlify.app/images/gwelsnluxus-social-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -297,7 +309,7 @@ const productTranslations = {de:germanListings,fr:{"pink-sapphire-diamond-drop-e
 const t = text => dictionaries[language]?.[text] ?? text;
 const localized = (listing, key) => productTranslations[language]?.[listing.id]?.[key === "name" ? 0 : 1] ?? listing[key];
 document.documentElement.lang = {de:"de-CH",en:"en",fr:"fr-CH",it:"it-CH"}[language];
-document.title = {de:"Schmuckmarkt",en:"Jewelry Market",fr:"Boutique de bijoux",it:"Boutique dei gioielli"}[language] + " | GwelsNLuxus";
+document.title = {de:"Schmuckmarkt",en:"Jewelry Market",fr:"Boutique de bijoux",it:"Boutique dei gioielli"}[language] + " | Gwels N’ Luxus";
 const story = {
   "de": [
     "Meine Geschichte",
@@ -416,7 +428,8 @@ function pageHref(destination,hash = "") {
   const query = new URLSearchParams();
   if (language !== "de") query.set("lang",language);
   if (destination !== "shop") query.set("page",destination);
-  return "./" + (query.size ? "?" + query : "") + hash;
+  const search = query.toString();
+  return "./" + (search ? "?" + search : "") + hash;
 }
 $("brand-link").href = pageHref("shop");
 for (const id of ["shop-link","back-shop"]) {
@@ -759,6 +772,103 @@ renderSection("featured-grid",listings.filter(item => item.featured === true),t(
 render();
 const selected = listings.find(item => item.id === new URLSearchParams(location.search).get("piece"));
 if (page === "shop" && selected) openListing(selected);
+// Search engines: description, canonical URL, language alternates and structured data (schema.org JSON-LD).
+const siteUrl = "https://gwelsnluxus.netlify.app/";
+const absoluteUrl = (destination, extra = {}, lang = language) => {
+  const query = new URLSearchParams();
+  if (lang !== "de") query.set("lang",lang);
+  if (destination !== "shop") query.set("page",destination);
+  for (const [key,value] of Object.entries(extra)) query.set(key,value);
+  const search = query.toString();
+  return siteUrl + (search ? "?" + search : "");
+};
+const metaDescriptions = {
+  de:"Feiner Schmuck aus Gold und Platin mit Diamanten und Edelsteinen. Persönliche Übergabe in Baden oder Versand per Einschreiben in der ganzen Schweiz.",
+  en:"Fine jewelry in gold and platinum with diamonds and gemstones. Personal meet-up in Baden or registered shipping anywhere in Switzerland.",
+  fr:"Bijoux en or et platine, sertis de diamants et de pierres précieuses. Remise en main propre à Baden ou envoi recommandé dans toute la Suisse.",
+  it:"Gioielli in oro e platino con diamanti e pietre preziose. Consegna a mano a Baden o spedizione raccomandata in tutta la Svizzera."
+};
+function setHead(tag, attributes) {
+  const element = document.createElement(tag);
+  for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+  document.head.append(element);
+  return element;
+}
+function addJsonLd(data) {
+  const script = document.createElement("script");
+  script.type = "application/ld+json";
+  script.textContent = JSON.stringify(data);
+  document.head.append(script);
+}
+const pieceForPage = page === "shop" ? selected : undefined;
+const pageExtra = pieceForPage ? {piece:pieceForPage.id} : {};
+const shortText = text => text.length > 155 ? text.slice(0,152).replace(/\s+\S*$/,"") + "…" : text;
+document.querySelector('meta[name="description"]').content = pieceForPage ? shortText(localized(pieceForPage,"spec")) : metaDescriptions[language];
+setHead("link",{rel:"canonical",href:absoluteUrl(page,pageExtra)});
+for (const lang of languages) setHead("link",{rel:"alternate",hreflang:{de:"de-CH",en:"en",fr:"fr-CH",it:"it-CH"}[lang],href:absoluteUrl(page,pageExtra,lang)});
+setHead("link",{rel:"alternate",hreflang:"x-default",href:absoluteUrl(page,pageExtra,"de")});
+const store = {
+  "@type":"OnlineStore",
+  "@id":siteUrl + "#store",
+  "name":"Gwels N’ Luxus",
+  "url":siteUrl,
+  "logo":siteUrl + "icon-512.png",
+  "image":siteUrl + "images/gwelsnluxus-social-preview.jpg",
+  "description":metaDescriptions[language],
+  "areaServed":"CH",
+  "address":{"@type":"PostalAddress","addressLocality":"Baden","addressCountry":"CH"},
+  ...(facebookPageUrl ? {"sameAs":[facebookPageUrl]} : {})
+};
+addJsonLd({"@context":"https://schema.org",...store});
+function productData(listing) {
+  // Earrings and pre-orders cannot be exchanged (see the exchange policy page).
+  const exchangeable = listing.inStock === true && listing.type !== "Earrings";
+  return {
+    "@context":"https://schema.org",
+    "@type":"Product",
+    "name":localized(listing,"name"),
+    "description":localized(listing,"spec"),
+    "sku":listing.id,
+    "category":t(listing.type),
+    "image":(listing.photos ?? [listing.image]).filter(Boolean).map(photo => siteUrl + photo),
+    "offers":{
+      "@type":"Offer",
+      "url":absoluteUrl("shop",{piece:listing.id}),
+      "priceCurrency":"CHF",
+      "price":String(listing.price),
+      "availability":listing.inStock ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+      "itemCondition":"https://schema.org/NewCondition",
+      "seller":{"@id":siteUrl + "#store"},
+      "hasMerchantReturnPolicy":exchangeable ? {
+        "@type":"MerchantReturnPolicy",
+        "applicableCountry":"CH",
+        "returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow",
+        "merchantReturnDays":5,
+        "returnMethod":"https://schema.org/ReturnByMail",
+        "returnFees":"https://schema.org/ReturnFeesCustomerResponsibility",
+        "refundType":["https://schema.org/ExchangeRefund","https://schema.org/StoreCreditRefund"],
+        "merchantReturnLink":absoluteUrl("returns")
+      } : {
+        "@type":"MerchantReturnPolicy",
+        "applicableCountry":"CH",
+        "returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted",
+        "merchantReturnLink":absoluteUrl("returns")
+      }
+    }
+  };
+}
+if (pieceForPage) {
+  // A shared product link (?piece=…) is treated as that product's own page.
+  document.title = localized(pieceForPage,"name") + " – " + money.format(pieceForPage.price) + " | Gwels N’ Luxus";
+  addJsonLd(productData(pieceForPage));
+} else if (page === "shop") {
+  addJsonLd({
+    "@context":"https://schema.org",
+    "@type":"ItemList",
+    "itemListElement":listings.map((listing,index) => ({"@type":"ListItem","position":index + 1,"url":absoluteUrl("shop",{piece:listing.id}),"name":localized(listing,"name")}))
+  });
+}
+
 </script>
 </body>
 </html>
