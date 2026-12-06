@@ -95,6 +95,8 @@ dialog,.order-terms{background:#fffdf9}
 #info-main #ordering-steps{padding-inline-start:1.3rem}
 #ordering-steps li+li{margin-top:.65rem}
 @media(max-width:650px){.hero{grid-template-columns:1fr;gap:.9rem}.hero-image{height:clamp(180px,56vw,280px)}}
+.section-emoji{display:inline-block;margin-inline-end:.42em;font-size:.67em;vertical-align:.12em}
+.hero-copy>.section-emoji{font-size:1.35rem;margin:0 0 .45rem}
 </style>
 </head>
 <body>
@@ -436,6 +438,18 @@ $("ordering-delivery").textContent = t("Meet-up and shipping");
 $("ordering-shipping").textContent = t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.");
 if (page === "about") document.title = story[0] + " | Gwels N’ Luxus";
 if (page === "ordering") document.title = pageLabels.ordering + " | Gwels N’ Luxus";
+const decorativeAccents = [
+  [document.querySelector(".hero-copy"),"✨"],
+  [$("featured-title"),"💎"],
+  [$("story-title"),"💜"],
+  [$("ordering-title"),"🎁"]
+];
+for (const [element,emoji] of decorativeAccents) {
+  const accent = create("span",emoji,"section-emoji");
+  accent.setAttribute("aria-hidden","true");
+  element.prepend(accent);
+}
+
 $("payment-methods").append(create("strong",orderTerms.payment),document.createTextNode(" · " + orderTerms.methods));
 function showPhoto(container, listing, index = 0) {
   const source = listing.photos?.[index] ?? listing.image;
