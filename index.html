@@ -68,10 +68,13 @@ header .brand{grid-column:2;grid-row:1;justify-self:center}
 .order-terms p{margin:.35rem 0}
 .order-terms ol{margin:.45rem 0;padding-inline-start:1.35rem}
 .order-terms li+li{margin-top:.35rem}
+#my-story{max-width:44rem;margin:2.5rem auto 0;padding:clamp(1rem,4vw,2rem);border-top:2px solid var(--magenta);background:#fff;border-radius:8px;scroll-margin-top:1rem}
+#my-story h2{margin:0 0 .75rem}
+#my-story p:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
-<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a></nav></details><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+<header><details id="site-menu"><summary><span aria-hidden="true">☰</span> <span id="menu-label">Menü</span></summary><nav aria-label="Main navigation"><a href="#featured">Featured</a><a href="#in-stock">In Stock</a><a href="#pre-order">Pre-order</a><a href="https://gwelsnluxusringsizer.netlify.app/">Ring Size Finder</a><a id="story-link" href="#my-story">Meine Geschichte</a></nav></details><a class="brand" href="./"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
   <circle cx="50" cy="50" r="49" fill="#080609"/>
   <circle cx="50" cy="47" r="35" fill="none" stroke="#E3E974" stroke-width="1.6"/>
   <path d="M26 34 35 23 50 20 65 23 74 34 50 55Z" fill="#C400A8" stroke="#080609" stroke-width="1.6" stroke-linejoin="round"/>
@@ -104,6 +107,11 @@ header .brand{grid-column:2;grid-row:1;justify-self:center}
   <div id="preorder-terms"></div>
   <div id="preorder-grid" class="grid"></div>
 </section>
+</section>
+<section id="my-story" aria-labelledby="story-title">
+  <h2 id="story-title">Meine Geschichte</h2>
+  <p id="story-start">Ich bin eine ganz normale Frau, die Schmuck liebt. Was als Hobby begann, brachte mir mit der Zeit einen kleinen Nebenverdienst. Mal war ich aktiver, mal habe ich pausiert. So ist das Leben.</p>
+  <p id="story-purpose">Mit Gwels N’ Luxus möchte ich Schmuck anbieten, der sich luxuriös anfühlt und trotzdem bezahlbar bleibt. Ich wünsche mir, dass jede Frau ein Stück findet, das zu ihr passt und ihren eigenen Stil zeigt.</p>
 </section>
 </main>
 <footer id="delivery"><p><strong>Meet-up and shipping</strong></p><p>Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total.</p><p>Listed prices include 8.1% Swiss VAT.</p><p id="payment-methods"></p><p>GwelsNLuxus · Switzerland</p></footer>
@@ -243,6 +251,32 @@ const t = text => dictionaries[language]?.[text] ?? text;
 const localized = (listing, key) => productTranslations[language]?.[listing.id]?.[key === "name" ? 0 : 1] ?? listing[key];
 document.documentElement.lang = {de:"de-CH",en:"en",fr:"fr-CH",it:"it-CH"}[language];
 document.title = {de:"Schmuckmarkt",en:"Jewelry Market",fr:"Boutique de bijoux",it:"Boutique dei gioielli"}[language] + " | GwelsNLuxus";
+const story = {
+  "de": [
+    "Meine Geschichte",
+    "Ich bin eine ganz normale Frau, die Schmuck liebt. Was als Hobby begann, brachte mir mit der Zeit einen kleinen Nebenverdienst. Mal war ich aktiver, mal habe ich pausiert. So ist das Leben.",
+    "Mit Gwels N’ Luxus möchte ich Schmuck anbieten, der sich luxuriös anfühlt und trotzdem bezahlbar bleibt. Ich wünsche mir, dass jede Frau ein Stück findet, das zu ihr passt und ihren eigenen Stil zeigt."
+  ],
+  "en": [
+    "My story",
+    "I’m a regular woman who loves jewelry. What started as a hobby grew into a small side income. I’ve had seasons when I could give it more time and others when I had to put it aside. That’s life.",
+    "With Gwels N’ Luxus, I want to make jewelry that feels luxurious more affordable. I hope every woman can find a piece that feels like her and makes a statement in her own way."
+  ],
+  "fr": [
+    "Mon histoire",
+    "Je suis une femme comme les autres, et j’aime les bijoux. Ce qui a commencé comme un loisir est devenu un petit revenu d’appoint. Parfois, j’ai pu y consacrer plus de temps, et parfois, j’ai dû faire une pause. C’est la vie.",
+    "Avec Gwels N’ Luxus, j’aimerais proposer des bijoux élégants qui restent abordables. J’espère que chaque femme pourra trouver une pièce qui lui ressemble et qui exprime son style."
+  ],
+  "it": [
+    "La mia storia",
+    "Sono una donna come tante, con una passione per i gioielli. Quello che è iniziato come un hobby è diventato una piccola entrata extra. A volte ho potuto dedicarci più tempo, altre volte ho dovuto fare una pausa. La vita è così.",
+    "Con Gwels N’ Luxus voglio proporre gioielli che abbiano un tocco di lusso e restino accessibili. Spero che ogni donna possa trovare un gioiello che la rispecchi e racconti il suo stile."
+  ]
+}[language];
+document.getElementById("story-link").textContent = story[0];
+document.getElementById("story-title").textContent = story[0];
+document.getElementById("story-start").textContent = story[1];
+document.getElementById("story-purpose").textContent = story[2];
 const selector = document.getElementById("language-switch");
 selector.value = language;
 selector.setAttribute("aria-label",{de:"Sprache",en:"Language",fr:"Langue",it:"Lingua"}[language]);
