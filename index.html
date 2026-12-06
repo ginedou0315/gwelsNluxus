@@ -108,11 +108,40 @@ dialog,.order-terms{background:#fffdf9}
 #ordering-steps li+li{margin-top:.65rem}
 #returns-body ul{padding-inline-start:1.3rem}
 #returns-body li+li{margin-top:.35rem}
-.policy-summary{margin:0 0 1rem}
+.policy-summary{margin:.6rem 0 1rem}
 .policy-summary a{color:var(--purple);text-underline-offset:.2em}
 @media(max-width:650px){.hero{grid-template-columns:1fr;gap:.9rem}.hero-image{height:clamp(180px,56vw,280px)}}
 .section-emoji{display:inline-block;margin-inline-end:.42em;font-size:.67em;vertical-align:.12em}
 .hero-copy>.section-emoji{font-size:1.35rem;margin:0 0 .45rem}
+/* Phones: two products per row, short cards (full details stay in the product pop-up). */
+@media (max-width:600px){
+  main{padding:1.5rem .75rem}
+  .hero{padding:1.1rem 1rem 1.4rem;gap:.8rem}
+  .hero-copy{padding-block:0}
+  .hero h1{font-size:2.1rem}
+  .hero-copy h1::after{margin-top:.7rem}
+  .hero-copy>.section-emoji{font-size:1.1rem;margin-bottom:.25rem}
+  .hero .action{margin-top:.8rem}
+  .hero-image{height:150px}
+  .collection-section{margin-bottom:1.75rem}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  .card .body{padding:.6rem}
+  .card .tag{font-size:.72rem;padding:.1rem .45rem}
+  .card .body h3{font-size:1rem;line-height:1.25;margin:.35rem 0 .15rem}
+  .card .price{font-size:.95rem;margin:.1rem 0 .55rem}
+  .card .muted{display:none}
+  .card .actions{flex-direction:column;align-self:stretch;gap:.4rem;margin-top:auto}
+  .card .actions>*{width:100%;min-height:44px;margin:0;padding:.5rem .4rem;font-size:.85rem;line-height:1.25;text-align:center}
+  .card .photo-gallery{position:relative}
+  .card .photo-controls{position:absolute;top:.4rem;right:.4rem;margin:0;pointer-events:none}
+  .card .photo-controls button{display:none}
+  .card .photo-controls span{padding:.1rem .45rem;border-radius:100px;background:#14110fcc;color:#fff;font-size:.72rem}
+  #featured-grid{display:flex;gap:.6rem;margin-inline:-.75rem;padding:0 .75rem .4rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:.75rem}
+  #featured-grid .card{flex:0 0 44%;scroll-snap-align:start}
+  #categories{flex-wrap:nowrap;margin-inline:-.75rem;padding:0 .75rem .25rem;overflow-x:auto}
+  #categories button{flex:none}
+  .categories button{padding:.45rem .75rem}
+}
 </style>
 </head>
 <body>
@@ -678,7 +707,7 @@ function openListing(listing) {
     }
   });
   actions.append(listingRequestAction(listing),share);
-  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",localized(listing,"spec")),create("p",listing.inStock ? t("In stock") : availability,"muted"),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),...(!listing.inStock ? [preorderTerms()] : []),create("p",orderTerms.methods,"muted"),policySummary(),actions);
+  $("detail-body").replaceChildren(title,photoGallery(listing),create("p",money.format(listing.price),"price"),create("p",listing.inStock ? t("In stock") : availability,"muted"),actions,policySummary(),create("p",localized(listing,"spec")),...(!listing.inStock ? [preorderTerms()] : []),create("p",t("Meet-up in Baden by arrangement. Shipping within Switzerland via Swiss Post registered mail (Einschreiben). Postage is added to the purchase total."),"muted"),create("p",orderTerms.methods,"muted"));
   if (!detail.open) detail.showModal();
 }
 function render() {
